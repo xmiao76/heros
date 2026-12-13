@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "deploy:preview": "npm run build && npx -y wrangler@4.173.1 pages deploy dist --project-name=duel-on-huarong-road --branch=preview-agent-initial-game"
+    "deploy:preview": "npm run build && npx -y wrangler@4.173.1 pages deploy dist --project-name=heros-muse --branch=preview-agent-initial-game",
+    "deploy:live": "npm run build && npx -y wrangler@4.173.1 pages deploy dist --project-name=heros-muse --branch=main"
   },
   "dependencies": {
     "phaser": "^3.86.0"
