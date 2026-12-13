@@ -1,0 +1,72 @@
+{
+ "clip": "guan-slash.mp4",
+ "fps": 24.0,
+ "contact_index": 0,
+ "frames": [
+  {
+   "file": "00.png",
+   "src_frame": 0,
+   "pivot": {
+    "x": 0.4486,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "01.png",
+   "src_frame": 14,
+   "pivot": {
+    "x": 0.4838,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "02.png",
+   "src_frame": 26,
+   "pivot": {
+    "x": 0.7729,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "03.png",
+   "src_frame": 40,
+   "pivot": {
+    "x": 0.6592,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "04.png",
+   "src_frame": 54,
+   "pivot": {
+    "x": 0.466,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "05.png",
+   "src_frame": 68,
+   "pivot": {
+    "x": 0.3061,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "06.png",
+   "src_frame": 80,
+   "pivot": {
+    "x": 0.615,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "07.png",
+   "src_frame": 94,
+   "pivot": {
+    "x": 0.4054,
+    "y": 1.0
+   }
+  }
+ ],
+ "target_core_h": 544.0
+}

@@ -15,8 +15,8 @@ Show the result, elapsed time, best combo and **Enter to retry**. Restart immedi
 Use [Stage 9 of *Warriors of Fate*](https://www.youtube.com/watch?v=ekUZaTDWDYo&t=126s) for the setting, movement in depth and fight rhythm. Follow the **live-action realism** of the *Red Cliffs Ablaze* production work for the visuals. Use original designs, animation and audio. Avoid pixel art, cartoon proportions and oversized arcade effects.
 
 - **Huarong Road.** Use a fixed, slightly elevated side view. Worn brown earth fills most of the frame. Thick trunks, exposed roots and dense grass line the rear edge. Filtered daylight, grounded shadows and subtle dust connect the fighters to the terrain.
-- **Guan Yu.** A broad, mature man with a long black beard, layered green robes and dark armor. He fights unarmed with compact, powerful movements.
-- **Lü Bu.** A taller, heavily armored figure with a red cape and a distinctive sword silhouette. Show his weight through deliberate steps, momentum and recovery.
+- **Guan Yu.** A broad, mature man with a long black beard, layered green robes and dark armor. He carries his well-known Green Dragon crescent blade (the *guandao* polearm) and fights on foot with compact, powerful swings.
+- **Lü Bu.** A taller, heavily armored figure with a red cape. He carries his well-known sky-piercer halberd (the *fangtian huaji*, with its distinctive spear tip and crescent side blades). Show his weight through deliberate steps, momentum and recovery.
 
 Keep faces, costumes, scale and lighting consistent throughout. Make every attack readable from body motion alone. Use distinct sounds for movement, hits, blocks and landings. Keep the English interface clear of the action.
 
@@ -32,6 +32,8 @@ Keep faces, costumes, scale and lighting consistent throughout. Make every attac
 | Enter | Start, resume or retry. |
 | P or Esc | Pause or resume. Show controls and a restart option while paused. |
 | M | Toggle sound. |
+
+Both fighters carry their long weapons throughout: Guan Yu's strike chain, shoulder rush, jump-kick follow-up and Dragon Burst are performed with the Green Dragon crescent blade, and Lü Bu's Broad Swing, Rolling Rush and Spinning Breakaway use the sky-piercer halberd (his grab uses his free hand). Attack ranges reflect the weapons' reach.
 
 Run combat at 60 Hz independently of rendering. Prioritize J + K over individual inputs. Check ground depth and jump height separately. Each attack window deals damage once, within one tick of visible contact. Give both fighters brief wake-up protection. Pause on focus loss, clear held inputs and require an explicit resume.
 

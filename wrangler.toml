@@ -1,0 +1,7 @@
+# Cloudflare Pages — direct-upload project for Duel on Huarong Road.
+# Production branch is "main"; agent deployments use a non-production
+# branch (preview environment only). Never deploy to production from CI
+# or an agent: a Live release happens only on the owner's explicit order.
+name = "duel-on-huarong-road"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-12"
