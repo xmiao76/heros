@@ -44,25 +44,26 @@ export interface MoveDef {
   /** facing-relative forward velocity windows */
   vel?: { from: number; to: number; vx: number }[];
   invulnActive?: boolean; // Dragon Burst: fully protected while active
-  armorActive?: boolean; // Spinning Breakaway: takes damage, not interrupted
+  armorWindow?: { from: number; to: number }; // takes damage but is not interrupted
   poses: PoseSegment[];
 }
 
 const P = (pose: string, until: number): PoseSegment => ({ pose, until });
 
 export const MOVES: Record<MoveId, MoveDef> = {
-  // Guan Yu's guandao chain: horizontal slash, reverse slash, kick, overhead chop.
+  // Guan Yu's guandao chain: horizontal slash, spinning reverse slash, kick,
+  // overhead chop. Preparation poses differ so each hit reads from motion.
   chain1: {
     id: "chain1", duration: 22, activeStart: 7, activeEnd: 11, damage: 5,
     rangeX: 112, rangeZ: 22, hitstun: 16, pushback: 1.6,
     vel: [{ from: 4, to: 10, vx: 1.7 }],
-    poses: [P("idle", 7), P("punch", 15), P("idle", 22)],
+    poses: [P("stride", 7), P("punch", 15), P("idle", 22)],
   },
   chain2: {
     id: "chain2", duration: 22, activeStart: 7, activeEnd: 11, damage: 5,
     rangeX: 112, rangeZ: 22, hitstun: 16, pushback: 1.6,
     vel: [{ from: 4, to: 10, vx: 1.7 }],
-    poses: [P("idle", 7), P("punch", 15), P("idle", 22)],
+    poses: [P("chop", 7), P("spin", 15), P("idle", 22)],
   },
   chain3: {
     id: "chain3", duration: 26, activeStart: 9, activeEnd: 14, damage: 6,
@@ -85,7 +86,7 @@ export const MOVES: Record<MoveId, MoveDef> = {
     id: "shoulder", duration: 24, activeStart: 4, activeEnd: 12, damage: 6,
     rangeX: 62, rangeZ: 22, hitstun: 18, pushback: 4.2,
     vel: [{ from: 0, to: 12, vx: 6.4 }],
-    poses: [P("stride", 16), P("idle", 24)],
+    poses: [P("stride", 4), P("punch", 16), P("idle", 24)],
   },
   jumpKick: {
     id: "jumpKick", duration: 22, activeStart: 4, activeEnd: 18, damage: 7,
@@ -97,13 +98,13 @@ export const MOVES: Record<MoveId, MoveDef> = {
     id: "burst", duration: 36, activeStart: 8, activeEnd: 26, damage: 9,
     rangeX: 106, rangeZ: 30, hitstun: 16, pushback: 4.0, knockdown: true,
     bothSides: true, invulnActive: true,
-    poses: [P("getup", 8), P("spin", 28), P("idle", 36)],
+    poses: [P("chop", 8), P("spin", 28), P("idle", 36)],
   },
   swing: {
     id: "swing", duration: 58, activeStart: 21, activeEnd: 27, damage: 12,
     rangeX: 140, rangeZ: 24, hitstun: 20, pushback: 3.2,
     vel: [{ from: 17, to: 27, vx: 0.9 }],
-    poses: [P("guard", 21), P("swing", 35), P("idle", 58)],
+    poses: [P("guard", 17), P("swing", 35), P("idle", 58)],
   },
   guard: {
     id: "guard", duration: 42, activeStart: 99, activeEnd: 99, damage: 0,
@@ -113,13 +114,13 @@ export const MOVES: Record<MoveId, MoveDef> = {
   rush: {
     id: "rush", duration: 96, activeStart: 30, activeEnd: 58, damage: 14,
     rangeX: 64, rangeZ: 24, hitstun: 18, pushback: 3.6, knockdown: true,
-    poses: [P("guard", 30), P("charge", 58), P("stride", 96)],
+    poses: [P("guard", 18), P("charge", 58), P("stride", 96)],
   },
   grab: {
     id: "grab", duration: 56, activeStart: 14, activeEnd: 18, damage: 0,
     rangeX: 64, rangeZ: 18, hitstun: 0, pushback: 0,
     vel: [{ from: 8, to: 16, vx: 1.4 }],
-    poses: [P("guard", 14), P("grab", 26), P("idle", 56)],
+    poses: [P("guard", 10), P("grab", 26), P("idle", 56)],
   },
   grabHold: {
     id: "grabHold", duration: 38, activeStart: 99, activeEnd: 99, damage: 0,
@@ -129,12 +130,17 @@ export const MOVES: Record<MoveId, MoveDef> = {
   spin: {
     id: "spin", duration: 84, activeStart: 18, activeEnd: 36, damage: 10,
     rangeX: 112, rangeZ: 28, hitstun: 16, pushback: 4.4, knockdown: true,
-    bothSides: true, armorActive: true,
-    poses: [P("guard", 18), P("spin", 40), P("hurt", 84)],
+    bothSides: true, armorWindow: { from: 6, to: 36 },
+    poses: [P("guard", 14), P("spin", 40), P("hurt", 58), P("idle", 84)],
   },
 };
 
 export const CHAIN: MoveId[] = ["chain1", "chain2", "chain3", "chain4"];
+
+const FIGHTER_MOVES: Record<FighterId, ReadonlySet<MoveId>> = {
+  guan: new Set([...CHAIN, "dash", "shoulder", "jumpKick", "burst"]),
+  lu: new Set(["swing", "guard", "rush", "grab", "grabHold", "spin"]),
+};
 
 export type FighterMode =
   | "free" | "action" | "stun" | "down" | "getup" | "grabbed" | "thrown" | "ko";
@@ -148,7 +154,6 @@ export interface ActionState {
   wasBlocked: boolean;
   dirX: number; // facing locked at move start
   vx: number; vz: number; // locked absolute velocity (rush)
-  selfCostPaid: boolean;
 }
 
 export interface Fighter {
@@ -171,6 +176,7 @@ export interface Fighter {
   thrownDamage: number;
   vxThrow: number;
   walkT: number;
+  walkDistance: number;
   moving: boolean;
   hitsTakenTicks: number[]; // recent-hit history (AI pressure reading)
 }
@@ -197,7 +203,7 @@ function makeFighter(id: FighterId): Fighter {
     stunT: 0, downT: 0, invulnT: 0, landT: 0, pushVx: 0,
     chainStage: 0, chainT: 0, jBufferT: 0,
     airAttackUsed: false, thrownDamage: 0, vxThrow: 0,
-    walkT: 0, moving: false, hitsTakenTicks: [],
+    walkT: 0, walkDistance: 0, moving: false, hitsTakenTicks: [],
   };
   if (id === "guan") { base.x = -230; base.hp = base.maxHp = 100; }
   else { base.x = 230; base.hp = base.maxHp = 360; }
@@ -231,6 +237,7 @@ export class DuelSim {
     this.lu = makeFighter("lu");
     this.state = "fighting";
     this.result = null;
+    this.tick = 0;
     this.elapsedTicks = 0;
     this.combo = 0; this.comboTimer = 0; this.bestCombo = 0;
     this.phasesFired.clear();
@@ -248,9 +255,12 @@ export class DuelSim {
 
   /** Current sprite pose name for rendering. */
   poseOf(f: Fighter): string {
+    if (this.state === "finished" && this.result !== "draw" && f.hp > 0) {
+      return "victory";
+    }
     switch (f.mode) {
       case "ko": case "down": return "down";
-      case "getup": return f.id === "guan" ? "getup" : "guard";
+      case "getup": return "getup";
       case "grabbed": case "thrown": case "stun": return "hurt";
       case "action": {
         const a = f.action!;
@@ -292,12 +302,23 @@ export class DuelSim {
   }
 
   startMove(f: Fighter, moveId: MoveId): boolean {
+    if (!FIGHTER_MOVES[f.id].has(moveId)) return false;
+    const current = f.action?.move.id;
+    const legalTransition =
+      f.mode === "free" ||
+      (f.mode === "action" && current === "dash" && moveId === "shoulder") ||
+      (f.mode === "action" && current === "grab" && moveId === "grabHold");
+    if (!legalTransition) return false;
+    if (f.id === "guan" && !CHAIN.includes(moveId)) {
+      f.chainStage = 0;
+      f.chainT = 0;
+    }
     const move = MOVES[moveId];
     f.mode = "action";
     const a: ActionState = {
       move, t: 0, startTick: this.tick,
       hitDone: false, hitConfirmed: false, wasBlocked: false,
-      dirX: f.facing, vx: 0, vz: 0, selfCostPaid: false,
+      dirX: f.facing, vx: 0, vz: 0,
     };
     if (moveId === "rush") {
       // Direction locks when the warning begins: straight line to where
@@ -307,7 +328,7 @@ export class DuelSim {
       const len = Math.max(1, Math.hypot(dx, dz));
       const speed = 10.5;
       a.vx = (dx / len) * speed;
-      a.vz = (dz / len) * speed * 0.55;
+      a.vz = (dz / len) * speed;
       a.dirX = dx >= 0 ? 1 : -1;
       f.facing = a.dirX as 1 | -1;
       this.events.push({ type: "warning", who: f.id, move: moveId });
@@ -340,6 +361,7 @@ export class DuelSim {
     if (this.comboTimer > 0 && --this.comboTimer === 0) this.combo = 0;
     for (const f of [this.guan, this.lu]) {
       if (f.jBufferT > 0) f.jBufferT--;
+      if (f.chainT > 0 && --f.chainT === 0) f.chainStage = 0;
       f.hitsTakenTicks = f.hitsTakenTicks.filter((t) => this.tick - t < 120);
     }
   }
@@ -399,13 +421,18 @@ export class DuelSim {
     const sz = f.id === "guan" ? 2.0 : 1.45;
     f.moving = input.mx !== 0 || input.mz !== 0;
     if (f.moving) {
-      f.x += input.mx * sx;
-      f.z += input.mz * sz;
+      const beforeX = f.x;
+      const beforeZ = f.z;
+      const beforeDistance = f.walkDistance;
+      f.x = Math.min(ARENA.maxX, Math.max(ARENA.minX, f.x + input.mx * sx));
+      f.z = Math.min(ARENA.maxZ, Math.max(ARENA.minZ, f.z + input.mz * sz));
+      f.walkDistance += Math.hypot(f.x - beforeX, f.z - beforeZ);
       if (input.mx !== 0) f.facing = input.mx;
       f.walkT++;
-      if (f.walkT % 18 === 0) this.events.push({ type: "step", who: f.id, x: f.x, z: f.z });
+      if (Math.floor(f.walkDistance / 54) > Math.floor(beforeDistance / 54)) {
+        this.events.push({ type: "step", who: f.id, x: f.x, z: f.z });
+      }
     }
-    if (f.chainT > 0 && --f.chainT === 0) f.chainStage = 0;
   }
 
   private advance(f: Fighter): void {
@@ -456,6 +483,7 @@ export class DuelSim {
         const m = a.move;
         if (m.id === "dash") {
           f.x += a.dirX * 7.2;
+          f.walkDistance += 7.2;
         } else if (m.id === "rush") {
           if (a.t >= 30 && a.t < 58) { f.x += a.vx; f.z += a.vz; }
           if (a.t === 30) this.events.push({ type: "whoosh", who: f.id, move: m.id });
@@ -601,9 +629,13 @@ export class DuelSim {
         def.chainStage = 0; def.chainT = 0;
       }
 
-      const armored = def.mode === "action" && def.action?.move.armorActive &&
-        this.actionPhase(def) === "active";
-      def.pushVx += (a.dirX) * move.pushback;
+      const armorWindow = def.action?.move.armorWindow;
+      const armored = def.mode === "action" && !!armorWindow &&
+        def.action!.t >= armorWindow.from && def.action!.t < armorWindow.to;
+      const pushDir = move.bothSides
+        ? (def.x >= atk.x ? 1 : -1)
+        : a.dirX;
+      def.pushVx += pushDir * move.pushback;
       if (!armored) {
         def.action = null;
         if (move.knockdown || def.y > 0) {
@@ -621,11 +653,19 @@ export class DuelSim {
       this.guan.hp -= cost;
     }
 
-    if (grabConnects && this.guan.mode !== "ko") {
-      const g = this.guan, lu = this.lu;
+    const g = this.guan, lu = this.lu;
+    const grabStillValid =
+      grabConnects &&
+      lu.hp > 0 &&
+      lu.mode === "action" &&
+      lu.action?.move.id === "grab" &&
+      this.canBeGrabbed(g) &&
+      this.inHitRange(lu, g, lu.action.move);
+    if (grabStillValid) {
       g.mode = "grabbed";
       g.action = null; g.vy = 0; g.y = 0;
-      if (lu.action) lu.action.hitDone = true;
+      g.chainStage = 0; g.chainT = 0;
+      lu.action!.hitDone = true;
       this.startMove(lu, "grabHold");
       this.events.push({ type: "grab", who: "lu", x: g.x, z: g.z });
     }

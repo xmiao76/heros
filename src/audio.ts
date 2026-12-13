@@ -87,7 +87,33 @@ export class AudioEngine {
     this.tone(1240, 880, 0.12, "square", 0.12);
     this.tone(2480, 1900, 0.07, "square", 0.06);
   }
-  warning(): void { this.tone(196, 196, 0.16, "triangle", 0.16); this.tone(147, 147, 0.2, "triangle", 0.14, 0.12); }
+  /** A distinct two-part cue per boss move, so warnings are identifiable
+   *  by ear as well as by the late-windup pose. */
+  warning(move?: string): void {
+    switch (move) {
+      case "swing": // low falling pair: heavy blade being raised
+        this.tone(196, 147, 0.2, "triangle", 0.17);
+        this.tone(131, 98, 0.24, "triangle", 0.15, 0.13);
+        break;
+      case "rush": // three rising pulses: gathering momentum
+        this.tone(98, 98, 0.08, "square", 0.1);
+        this.tone(123, 123, 0.08, "square", 0.11, 0.09);
+        this.tone(165, 165, 0.1, "square", 0.12, 0.18);
+        this.noiseBurst(0.18, "lowpass", 500, 180, 0.1);
+        break;
+      case "grab": // short mid-register double tap: a hand reaching
+        this.tone(330, 262, 0.09, "square", 0.1);
+        this.tone(262, 196, 0.11, "square", 0.09, 0.09);
+        break;
+      case "spin": // rising sweep: rotation building
+        this.tone(220, 523, 0.26, "sawtooth", 0.07);
+        this.noiseBurst(0.24, "bandpass", 600, 2400, 0.09);
+        break;
+      default:
+        this.tone(196, 196, 0.16, "triangle", 0.16);
+        this.tone(147, 147, 0.2, "triangle", 0.14, 0.12);
+    }
+  }
   grabSfx(): void { this.noiseBurst(0.14, "lowpass", 900, 300, 0.3); this.tone(140, 80, 0.18, "sine", 0.3); }
   burstSfx(): void { this.noiseBurst(0.4, "bandpass", 300, 2600, 0.2); this.tone(330, 660, 0.32, "sawtooth", 0.06); }
   phaseSting(p: number): void {

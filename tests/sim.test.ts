@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DuelSim, EMPTY_INPUT, InputFrame, mulberry32 } from "../src/combat/sim";
-import { eligibleMoves } from "../src/combat/ai";
+import { approachStopDistance, eligibleMoves, LuBuAI } from "../src/combat/ai";
 import { RecordStore } from "../src/storage";
 
 const inp = (p: Partial<InputFrame>): InputFrame => ({ ...EMPTY_INPUT, ...p });
@@ -278,6 +278,148 @@ describe("records storage", () => {
     store.recordCombo(7);
     store.setMuted(true);
     expect(store.get()).toEqual({ fastestVictoryTicks: 5400, longestCombo: 7, muted: true });
+  });
+});
+
+describe("review regressions", () => {
+  it("dash travels, J during the dash becomes a shoulder rush, J after it chains", () => {
+    const sim = makeSim();
+    sim.lu.x = 120;
+    sim.step(inp({ dash: 1 }), NONE);
+    expect(sim.guan.action?.move.id).toBe("dash");
+    expect(sim.guan.x).toBeGreaterThan(6);
+    sim.step(J, NONE);
+    expect(sim.guan.action?.move.id).toBe("shoulder");
+    step(sim, 24);
+    expect(sim.lu.hp).toBe(354);
+
+    const after = makeSim();
+    after.lu.x = 420;
+    step(after, 13, inp({ dash: 1 }));
+    after.step(J, NONE);
+    expect(after.guan.action?.move.id).toBe("chain1");
+  });
+
+  it("the chain window keeps ticking while airborne", () => {
+    const sim = makeSim();
+    step(sim, 24, J);
+    expect(sim.guan.chainStage).toBe(1);
+    sim.step(inp({ k: true, kPressed: true }), NONE);
+    step(sim, 55);
+    expect(sim.guan.chainStage).toBe(0);
+    sim.step(J, NONE);
+    expect(sim.guan.action?.move.id).toBe("chain1");
+  });
+
+  it("a grab that trades with a confirmed hit does not grab", () => {
+    const sim = makeSim();
+    sim.lu.x = 52;
+    expect(sim.startMove(sim.lu, "grab")).toBe(true);
+    sim.lu.action!.t = 13;
+    expect(sim.startMove(sim.guan, "chain1")).toBe(true);
+    sim.guan.action!.t = 6;
+    sim.step(NONE, NONE);
+    expect(sim.lu.hp).toBe(355);
+    expect(sim.lu.mode).toBe("stun");
+    expect(sim.guan.mode).not.toBe("grabbed");
+  });
+
+  it("spin armor covers late windup/active but not recovery", () => {
+    const armored = makeSim();
+    armored.startMove(armored.lu, "spin");
+    armored.lu.action!.t = 9;
+    armored.startMove(armored.guan, "chain1");
+    armored.guan.action!.t = 6;
+    armored.step(NONE, NONE);
+    expect(armored.lu.hp).toBe(355);
+    expect(armored.lu.mode).toBe("action");
+    expect(armored.lu.action?.move.id).toBe("spin");
+
+    const recovery = makeSim();
+    recovery.startMove(recovery.lu, "spin");
+    recovery.lu.action!.t = 50;
+    recovery.startMove(recovery.guan, "chain1");
+    recovery.guan.action!.t = 6;
+    recovery.step(NONE, NONE);
+    expect(recovery.lu.hp).toBe(355);
+    expect(recovery.lu.mode).toBe("stun");
+  });
+
+  it("both-sides pushback pushes away from the attacker, not by facing", () => {
+    const sim = makeSim();
+    sim.guan.x = -60;
+    sim.lu.x = 0;
+    sim.lu.facing = 1;
+    sim.startMove(sim.lu, "spin");
+    sim.lu.action!.t = 17;
+    sim.step(NONE, NONE);
+    expect(sim.guan.hp).toBe(90);
+    expect(sim.guan.pushVx).toBeLessThan(0);
+  });
+
+  it("a diagonal rush travels through its locked point", () => {
+    const sim = makeSim();
+    sim.lu.x = 200; sim.lu.z = 5;
+    sim.guan.x = 0; sim.guan.z = 70;
+    sim.step(NONE, inp({ intent: "rush" }));
+    step(sim, 70);
+    expect(sim.guan.hp).toBeLessThan(100);
+  });
+
+  it("swing and grab can be escaped in depth from the corner", () => {
+    const swing = makeSim();
+    swing.guan.x = -535; swing.guan.z = 2;
+    swing.lu.x = -450; swing.lu.z = 2; swing.lu.facing = -1;
+    swing.step(NONE, inp({ intent: "swing" }));
+    for (let i = 0; i < 35; i++) swing.step(inp({ mz: 1 }), NONE);
+    expect(swing.guan.hp).toBe(100);
+
+    const grab = makeSim();
+    grab.lu.hp = 150;
+    grab.guan.x = -535; grab.guan.z = 2;
+    grab.lu.x = -475; grab.lu.z = 2; grab.lu.facing = -1;
+    grab.step(NONE, inp({ intent: "grab" }));
+    for (let i = 0; i < 24; i++) grab.step(inp({ mz: 1 }), NONE);
+    expect(grab.guan.mode).not.toBe("grabbed");
+    expect(grab.guan.hp).toBe(100);
+  });
+
+  it("each Lü Bu move has a distinct late-windup pose", () => {
+    const poses = new Map<string, string>();
+    for (const move of ["swing", "rush", "grab", "spin", "guard"] as const) {
+      const sim = makeSim();
+      sim.step(NONE, inp({ intent: move }));
+      const targetTick = move === "guard" ? 1 : sim.lu.action!.move.activeStart - 1;
+      if (targetTick > 1) step(sim, targetTick - 1);
+      poses.set(move, sim.poseOf(sim.lu));
+    }
+    expect(new Set(poses.values()).size).toBe(5);
+  });
+
+  it("AI turns toward Guan Yu before committing and closes for phase-2 grabs", () => {
+    const turning = makeSim();
+    const ai = new LuBuAI();
+    turning.lu.x = 0; turning.lu.facing = 1;
+    turning.guan.x = -70; turning.guan.facing = 1;
+    const turnInput = ai.next(turning);
+    expect(turnInput.intent).toBeUndefined();
+    expect(turnInput.mx).toBe(-1);
+
+    expect(approachStopDistance(1, 0, true)).toBe(98);
+    expect(approachStopDistance(2, 0, true)).toBe(54);
+    expect(approachStopDistance(2, 30, true)).toBe(98);
+    expect(approachStopDistance(2, 0, false)).toBe(98);
+  });
+
+  it("AI reactive guard cannot become a third consecutive guard", () => {
+    const sim = makeSim();
+    sim.rng = () => 0;
+    sim.lu.x = 0; sim.lu.facing = -1;
+    sim.guan.x = -100; sim.guan.facing = 1;
+    sim.startMove(sim.guan, "chain1");
+    const ai = new LuBuAI();
+    ai.history = ["guard", "guard"] as never[];
+    expect(ai.next(sim).intent).not.toBe("guard");
   });
 });
 

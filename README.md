@@ -14,6 +14,7 @@ npm install
 npm run dev        # development server
 npm run build      # type-check + production build into dist/
 npm run preview    # serve the built game at http://127.0.0.1:4173
+npm run deploy:preview  # build + upload to the Cloudflare Pages PREVIEW branch (never production)
 ```
 
 Open the page, press **Enter** to fight. The whole arena stays in view.
@@ -40,9 +41,13 @@ preference are saved locally; the game still works if storage is unavailable.
   TypeScript, no Phaser): movement in depth + independent jump height,
   hit windows that damage once at visible contact, wake-up protection,
   simultaneous-KO draw, phase thresholds fired once.
-- `src/combat/ai.ts` — Lü Bu's phase AI (approach, reactive guard, locked
-  rush direction, no three consecutive uses of one move, breakaway under
-  pressure).
+- `src/combat/ai.ts` — Lü Bu's phase AI (turn-to-face, approach into true
+  grab range, reactive guard with cooldown, locked rush direction, no three
+  consecutive uses of one move on any path, breakaway under pressure).
+- `src/scenes/animation.ts` — Phaser-free frame resolution and pose
+  transforms: pose-sequence fallback plus approved video sequences (Guan
+  Yu's distance-driven walk cycle, Lü Bu's Spinning Breakaway), with video
+  contact frames aligned to simulation active ticks.
 - `src/scenes/DuelScene.ts` — Phaser rendering driven from the simulation at
   a fixed timestep independent of frame rate; HUD, overlays, focus-loss pause.
 - `src/audio.ts` — original synthesized WebAudio SFX and phase-reactive music.
@@ -54,7 +59,7 @@ preference are saved locally; the game still works if storage is unavailable.
 ## Tests
 
 ```sh
-npm test           # unit tests (combat rules, AI gates, storage, duel balance)
+npm test           # unit tests (combat rules, AI gates, atlas/animation contracts, duel balance)
 npm run test:e2e   # Playwright in Chrome + Edge at 1280×720 and 1920×1080
 ```
 

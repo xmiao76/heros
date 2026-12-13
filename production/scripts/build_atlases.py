@@ -20,12 +20,18 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 FRAMES = ROOT / "production" / "frames"
+VIDEO_FRAMES = ROOT / "production" / "frames-video"
 SHEETS = ROOT / "production" / "sheets"
 OUT = ROOT / "public" / "assets"
 
+# Video footage is reviewed before it can ship. Keeping this allowlist
+# explicit prevents an extracted but flawed clip (for example a blade
+# dropping out mid-swing) from silently replacing a readable pose sequence.
+APPROVED_VIDEO_ACTIONS = {"walk", "spin"}
+
 CANVAS_H = 768  # portrait source height normalized to this
 POSE_ORDER = ["idle", "stride", "punch", "kick", "chop", "spin", "hurt", "down", "getup",
-              "swing", "guard", "charge", "grab"]
+              "victory", "swing", "guard", "charge", "grab"]
 
 
 def remove_backdrop(img: Image.Image, tol: float = 46.0) -> Image.Image:
@@ -50,11 +56,44 @@ def remove_backdrop(img: Image.Image, tol: float = 46.0) -> Image.Image:
     return out
 
 
+def remove_small_alpha_islands(img: Image.Image, min_fraction: float = 0.008) -> Image.Image:
+    """Remove disconnected matte debris while preserving separate weapons.
+
+    Studio-floor fragments and generator speckles are usually far below one
+    percent of the body. A weapon lying beside a knocked-down fighter is a
+    much larger component, so this threshold preserves it.
+    """
+    arr = np.asarray(img)
+    alpha = arr[:, :, 3]
+    mask = (alpha > 24).astype(np.uint8)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    if count <= 2:
+        return img
+    areas = stats[1:, cv2.CC_STAT_AREA]
+    largest = int(areas.max())
+    keep = [0]
+    keep += [i for i, area in enumerate(areas, start=1) if area >= largest * min_fraction]
+    cleaned = np.where(np.isin(labels, keep), alpha, 0).astype(np.uint8)
+    out = img.convert("RGBA")
+    out.putalpha(Image.fromarray(cleaned))
+    return out
+
+
+def core_h(img: Image.Image) -> int:
+    """Head-to-feet estimate from dense rows in a central column band."""
+    a = np.asarray(img.split()[3]) > 128
+    w = img.width
+    band = a[:, int(w * 0.38):int(w * 0.62)]
+    counts = band.sum(axis=1)
+    rows = np.where(counts > max(3, band.shape[1] * 0.04))[0]
+    return int(rows[-1] - rows[0]) if len(rows) else img.height
+
+
 def process(path: Path) -> tuple[Image.Image, dict]:
     """Cut out and trim one pose at native resolution. Scaling happens later,
     once the canonical standing height is known (see build)."""
     src = Image.open(path)
-    cut = remove_backdrop(src)
+    cut = remove_small_alpha_islands(remove_backdrop(src))
     bbox = cut.getbbox()
     assert bbox, f"empty cutout: {path}"
     x0, y0, x1, y1 = bbox
@@ -75,7 +114,7 @@ def build(prefix: str, poses: list[str]) -> None:
     for pose in poses:
         p = FRAMES / f"{prefix}-{pose}.png"
         if not p.exists():
-            continue
+            raise FileNotFoundError(f"required pose frame missing: {p}")
         raw[pose], metas[pose] = process(p)
 
     # Canonical standing height (atlas px at the portrait canvas scale),
@@ -106,13 +145,51 @@ def build(prefix: str, poses: list[str]) -> None:
         nh = max(1, round(img.height * scale))
         sprites[pose] = img.resize((nw, nh), Image.LANCZOS)
 
-    # Shelf-pack onto one atlas page.
+    # Approved video-derived sequences arrive pre-cut and pre-scaled by
+    # extract_video.py. Preserve their source order and contact marker; the
+    # scene resolves simulation state to a frame without letting video
+    # timing affect movement, collisions or damage.
+    video_actions: dict[str, dict] = {}
+    if VIDEO_FRAMES.exists():
+        for clip_dir in sorted(VIDEO_FRAMES.glob(f"{prefix}-*")):
+            if not clip_dir.is_dir():
+                continue
+            action = clip_dir.name[len(prefix) + 1:]
+            if action not in APPROVED_VIDEO_ACTIONS:
+                continue
+            meta_path = clip_dir / "meta.json"
+            if not meta_path.exists():
+                raise FileNotFoundError(f"approved video metadata missing: {meta_path}")
+            clip_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            names: list[str] = []
+            for index, entry in enumerate(clip_meta.get("frames", [])):
+                frame_path = clip_dir / entry["file"]
+                if not frame_path.exists():
+                    raise FileNotFoundError(f"approved video frame missing: {frame_path}")
+                name = f"v{action}{index:02d}"
+                sprites[name] = remove_small_alpha_islands(
+                    Image.open(frame_path).convert("RGBA")
+                )
+                metas[name] = {"pivot": entry.get("pivot", {"x": 0.5, "y": 1.0})}
+                names.append(name)
+            if names:
+                video_actions[action] = {
+                    "frames": names,
+                    "contactIndex": int(clip_meta.get("contact_index", 0)),
+                    "clip": clip_meta.get("clip"),
+                    "fps": clip_meta.get("fps"),
+                }
+
+    # Shelf-pack onto one atlas page. A wider page keeps added video rows
+    # below the 4096px texture limit still supported by older WebGL devices.
     pad = 4
-    page_w = 2048
+    page_w = 4096 if video_actions else 2048
     x = y = pad
     row_h = 0
     placed: dict[str, tuple[int, int]] = {}
-    for name in [p for p in POSE_ORDER if p in sprites]:
+    order = [p for p in POSE_ORDER if p in sprites]
+    order += [name for name in sprites if name not in order]
+    for name in order:
         im = sprites[name]
         if x + im.width + pad > page_w:
             x = pad
@@ -136,18 +213,21 @@ def build(prefix: str, poses: list[str]) -> None:
             "sourceSize": {"w": im.width, "h": im.height},
             "pivot": metas[name]["pivot"],
         }
-    # Canonical BODY height (head-to-feet) in atlas px, measured on a standing
-    # pose's central column band. The idle frame's bbox height cannot be used:
-    # a raised polearm extends well above the head and would shrink the body.
-    def core_h(img: Image.Image) -> int:
-        a = np.asarray(img.split()[3]) > 128
-        w = img.width
-        band = a[:, int(w * 0.38):int(w * 0.62)]
-        counts = band.sum(axis=1)
-        rows = np.where(counts > max(3, band.shape[1] * 0.04))[0]
-        return int(rows[-1] - rows[0]) if len(rows) else img.height
-
+    # Canonical BODY height (head-to-feet) in atlas px. The idle frame's bbox
+    # height cannot be used: a raised polearm extends well above the head.
     body_h = core_h(sprites["stride"]) if "stride" in sprites else core_h(sprites["idle"])
+    core_table = {name: core_h(img) for name, img in sprites.items()}
+    print(f"{prefix} core heights: {core_table}")
+    for action, data in video_actions.items():
+        cores = sorted(core_table[name] for name in data["frames"])
+        median_core = cores[len(cores) // 2]
+        if abs(median_core - body_h) / body_h > 0.15:
+            raise ValueError(
+                f"{prefix} video action {action!r} median core {median_core} "
+                f"differs from body height {body_h} by more than 15%"
+            )
+    if page_h > 4096:
+        raise ValueError(f"{prefix} atlas page height {page_h} exceeds 4096px")
 
     OUT.mkdir(parents=True, exist_ok=True)
     atlas.save(OUT / f"{prefix}.webp", "WEBP", lossless=False, quality=88, method=6)
@@ -155,7 +235,8 @@ def build(prefix: str, poses: list[str]) -> None:
             "meta": {"app": "production/scripts/build_atlases.py",
                      "image": f"{prefix}.webp", "format": "RGBA8888",
                      "size": {"w": page_w, "h": page_h}, "scale": "1",
-                     "bodyHeightPx": body_h}}
+                     "bodyHeightPx": body_h,
+                     "videoActions": video_actions}}
     (OUT / f"{prefix}.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
 
     # Contact sheet for production review (checkerboard-free mid-grey bg).
@@ -174,6 +255,6 @@ def build_background() -> None:
 
 
 if __name__ == "__main__":
-    build("guan", ["idle", "stride", "punch", "kick", "chop", "spin", "hurt", "down", "getup"])
-    build("lu", ["idle", "stride", "swing", "guard", "charge", "grab", "spin", "hurt", "down"])
+    build("guan", ["idle", "stride", "punch", "kick", "chop", "spin", "hurt", "down", "getup", "victory"])
+    build("lu", ["idle", "stride", "swing", "guard", "charge", "grab", "spin", "hurt", "down", "getup", "victory"])
     build_background()

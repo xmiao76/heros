@@ -85,6 +85,18 @@ test("movement, depth, and a landed strike reduce Lü Bu's HP", async ({ page },
   const x0 = (await state(page)).guan.x;
   await page.keyboard.down("a"); // away from Lü Bu: no AI interference
   await page.waitForTimeout(450);
+  const renderedFrame = await page.evaluate(() => {
+    const d = (window as unknown as { __duel: { scene: unknown } }).__duel;
+    const view = (d.scene as {
+      views: { guan: { lastPose: string; sprite: { frame: { name: string | number } } } };
+    }).views.guan;
+    return { lastPose: view.lastPose, textureFrame: String(view.sprite.frame.name) };
+  });
+  expect(renderedFrame.lastPose).toMatch(/^vwalk\d\d$/);
+  expect(renderedFrame.textureFrame).toMatch(/^vwalk\d\d$/);
+  if (info.project.name === "chrome-1280") {
+    await page.screenshot({ path: `${SHOTS}/08-video-walk-1280x720.png` });
+  }
   await page.keyboard.up("a");
   expect((await state(page)).guan.x).toBeLessThan(x0 - 30);
   const z0 = (await state(page)).guan.z;
@@ -227,5 +239,68 @@ test("loss shows defeat and retry works repeatedly", async ({ page }) => {
     });
     await page.keyboard.press("j");
     await expect.poll(async () => (await state(page)).result, { timeout: 15000 }).toBe("win");
+  }
+});
+
+test("grab holds before landing damage, and simultaneous hits draw", async ({ page }, info) => {
+  await openGame(page);
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await state(page)).simState).toBe("fighting");
+  await stage(page, 0, 70, 52, 70);
+  await page.evaluate(() => {
+    const d = (window as unknown as { __duel: DuelHook }).__duel;
+    (d.sim.lu as unknown as { hp: number }).hp = 150; // phase 2 enables grab
+    d.sim.startMove(d.sim.lu, "grab");
+  });
+  await page.waitForFunction(
+    () => (window as unknown as { __duel: DuelHook }).__duel.sim.guan.mode === "grabbed",
+    null,
+    { timeout: 10000 },
+  );
+  expect((await state(page)).guan.hp).toBe(100); // held: no damage yet
+  if (info.project.name === "chrome-1280") {
+    await page.screenshot({ path: `${SHOTS}/09-grab-hold-1280x720.png` });
+  }
+  await expect.poll(async () => (await state(page)).guan.hp, { timeout: 10000 }).toBe(84);
+  await expect.poll(async () => (await state(page)).guan.mode, { timeout: 10000 })
+    .toMatch(/down|getup|free/);
+
+  await stage(page, 0, 70, 68, 70);
+  await page.evaluate(() => {
+    const d = (window as unknown as { __duel: DuelHook }).__duel;
+    (d.sim.guan as unknown as { hp: number }).hp = 12;
+    (d.sim.lu as unknown as { hp: number }).hp = 5;
+    d.sim.startMove(d.sim.lu, "swing");
+    (d.sim.lu as unknown as { action: { t: number } }).action.t = 14;
+    d.sim.startMove(d.sim.guan, "chain1");
+  });
+  await expect.poll(async () => (await state(page)).result, { timeout: 10000 }).toBe("draw");
+});
+
+test("Lü Bu Spinning Breakaway renders video-derived frames", async ({ page }, info) => {
+  await openGame(page);
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await state(page)).simState).toBe("fighting");
+  await stage(page, -250, 70, 100, 70);
+  await page.evaluate(() => {
+    const d = (window as unknown as { __duel: DuelHook }).__duel;
+    (d.sim.lu as unknown as { hp: number }).hp = 50; // phase 3
+    d.sim.startMove(d.sim.lu, "spin");
+  });
+  const renderedFrame = await page.waitForFunction(() => {
+    const d = (window as unknown as { __duel: { scene: unknown } }).__duel;
+    const view = (d.scene as {
+      views: { lu: { lastPose: string; sprite: { frame: { name: string | number } } } };
+    }).views.lu;
+    const frame = { lastPose: view.lastPose, textureFrame: String(view.sprite.frame.name) };
+    return frame.lastPose === "vspin04" && frame.textureFrame === "vspin04"
+      ? frame
+      : false;
+  }, null, { polling: "raf", timeout: 10000 });
+  expect(
+    (await renderedFrame.jsonValue() as unknown as { textureFrame: string }).textureFrame,
+  ).toBe("vspin04");
+  if (info.project.name === "chrome-1280") {
+    await page.screenshot({ path: `${SHOTS}/10-video-spin-1280x720.png` });
   }
 });
