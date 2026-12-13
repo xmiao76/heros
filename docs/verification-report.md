@@ -103,32 +103,57 @@ regression test:
 
 ## Cloudflare Pages (section 7)
 
-Project `duel-on-huarong-road` (direct upload, production branch `main`;
-see `wrangler.toml`). `npm run deploy:preview` builds and uploads `dist/` to
-the non-production branch `preview-agent-initial-game` only. There is no
-Git-connected automatic production deployment to disable: direct upload is
-the only path, and this workflow never targets `main`/production.
+The canonical project is now `heros-muse` (direct upload, production branch
+`main`; see `wrangler.toml`). `npm run deploy:preview` builds and uploads
+`dist/` to the non-production branch `preview-agent-initial-game` only;
+`npm run deploy:live` exists for owner-authorized releases. There is no
+Git-connected automatic production deployment or preview promotion to
+disable: direct upload is the only path.
 
-First-round deployment, retained by Pages:
+First-round deployment on the retired `duel-on-huarong-road` project,
+retained by Pages for history:
 https://ea56c6fa.duel-on-huarong-road.pages.dev/ (deployment id
 `ea56c6fa-2898-41cc-a1a8-76f5c0341257`; its build content is the tree of the
 current branch's first implementation commit, cited on PR #2).
 
-Refactored-round deployment, from commit `78ce14b`:
+Refactored-round preview deployment on that project, from commit `78ce14b`:
 https://8b934263.duel-on-huarong-road.pages.dev/ (version-specific URL;
 deployment id `8b934263-babe-4b34-94b0-a9597e681bad`). Its uploaded `dist/`
 combined SHA-256 — SHA-256 of the sorted `"<sha256>  <relative path>"`
 lines for all 7 files — is
 `fa7d71227522c0dbe31b0ff1411b06c6550b365b9e8942657c0ef7b23d5672a6`.
-`wrangler pages deployment list` confirms **Environment: Preview** and
-source `78ce14b`; the production root still returns 404. The unique URL was
-play-verified in Chrome: assets load, Enter starts the duel, Guan Yu renders
-a video walk frame, a blade exchange reduces Lü Bu's HP (360 → 355), a
-forced win shows the result overlay, and Enter retries at full health.
-Production remains unchanged with no production deployment. **Live release
-has not been published** — that requires the owner's explicit instruction,
-at which point the reviewed build's checksum above should be verified
-before publishing that exact build.
+`wrangler pages deployment list` confirmed **Environment: Preview** and
+source `78ce14b`; that project's production root returned 404. The unique
+URL was play-verified in Chrome: assets load, Enter starts the duel, Guan Yu
+renders a video walk frame, a blade exchange reduces Lü Bu's HP
+(360 → 355), a forced win shows the result overlay, and Enter retries at
+full health.
+
+### Authorized Live release
+
+The owner then explicitly instructed that the project be named
+`heros-muse` and deployed to Live. That exact prebuilt `dist/` (same
+combined SHA-256 `fa7d7122…72a6`, recomputed from the working tree of
+commit `c64d382`, whose only changes from `78ce14b` are
+README/package/`wrangler.toml` deployment metadata) was published without a
+rebuild:
+
+- **Live URL: https://heros-muse.pages.dev/**
+- Version-specific deployment:
+  https://1d73605f.heros-muse.pages.dev/ (deployment id
+  `1d73605f-2379-4874-87a3-e965807b451c`)
+- `wrangler pages deployment list` confirms **Environment: Production**,
+  branch `main`, source `c64d382`.
+- Play-verified in Chrome on the Live root: ready state loads, Enter starts
+  the duel, Guan Yu renders a video walk frame, a blade exchange reduces
+  Lü Bu's HP (360 → 355), a forced win shows the result overlay, and Enter
+  retries at full health.
+
+An empty `heroes` project created moments earlier under the owner's first
+naming instruction was deleted once `heros-muse` superseded it; the bare
+`heroes.pages.dev` subdomain serves an unrelated site outside this account.
+The previous `duel-on-huarong-road` project and its preview deployments are
+retained unchanged for history.
 
 ## Known issues / limitations
 
