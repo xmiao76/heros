@@ -114,12 +114,42 @@ https://ea56c6fa.duel-on-huarong-road.pages.dev/ (deployment id
 `ea56c6fa-2898-41cc-a1a8-76f5c0341257`; its build content is the tree of the
 current branch's first implementation commit, cited on PR #2).
 
-The refactored round's deployment (unique version-specific URL, deployment
-ID, environment check, and `dist` SHA-256) is recorded on PR #2 after the
-final commit, and was play-verified in Chrome (load → Enter → exchange →
-win → retry) before handoff. Production remains unchanged with no
-production deployment. **Live release has not been published** — that
-requires the owner's explicit instruction, at which point the reviewed
-build's checksum
+Refactored-round deployment, from commit `78ce14b`:
+https://8b934263.duel-on-huarong-road.pages.dev/ (version-specific URL;
+deployment id `8b934263-babe-4b34-94b0-a9597e681bad`). Its uploaded `dist/`
+combined SHA-256 — SHA-256 of the sorted `"<sha256>  <relative path>"`
+lines for all 7 files — is
+`fa7d71227522c0dbe31b0ff1411b06c6550b365b9e8942657c0ef7b23d5672a6`.
+`wrangler pages deployment list` confirms **Environment: Preview** and
+source `78ce14b`; the production root still returns 404. The unique URL was
+play-verified in Chrome: assets load, Enter starts the duel, Guan Yu renders
+a video walk frame, a blade exchange reduces Lü Bu's HP (360 → 355), a
+forced win shows the result overlay, and Enter retries at full health.
+Production remains unchanged with no production deployment. **Live release
+has not been published** — that requires the owner's explicit instruction,
+at which point the reviewed build's checksum above should be verified
+before publishing that exact build.
 
-...[truncated 818 chars]
+## Known issues / limitations
+
+1. **Video coverage is intentionally narrow.** Guan Yu's walk and Lü Bu's
+   Spinning Breakaway are complete video-derived actions visible in normal
+   play. The genuine Guan Yu slash clip remains archived but unshipped
+   because the blade disappears in its fastest contact frames; all other
+   actions use master-consistent pose sequences.
+2. Pose-sequence animation still has no true in-between frames beyond each
+   move's preparation/contact/recovery poses. Procedural lean, dust and
+   shadows help sell weight, but close inspection can show foot sliding,
+   generator framing differences, costume drift between the walk clip and
+   pose set (partially colour-matched), and faint studio floor-shadow
+   remnants in a few cutouts.
+3. Balance evidence now includes a reaction-delayed, input-dropping bot
+   that uses jump/dash escapes, but there has still been no human playtest.
+   The 90–150 second practiced-player aim therefore remains unverified with
+   humans; both scripted proxies finish in roughly 51–61 seconds.
+4. Warning poses/sounds are now distinct, but logical weapon ranges are
+   body-centred while the drawn polearms are longer, so blades can visually
+   overlap an opponent at very close range before separation resolves.
+5. Phaser ships as one ~1.5 MB JS bundle (351 kB gzip); acceptable for this
+   scope, no code-splitting. The `window.__duel` test hook is gated behind
+   `?seed=` / `?debug=1` and is not exposed in normal play.
