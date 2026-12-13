@@ -4,6 +4,12 @@ A single-player desktop browser game: **Guan Yu**, on foot with his Green
 Dragon crescent blade (*guandao*), duels **Lü Bu** and his sky-piercer
 halberd (*fangtian huaji*) in one continuous boss fight in a woodland
 clearing on Huarong Road.
+
+**Live demo:** https://heros-muse.pages.dev/
+
+This game is a demo project developed by DeepSeek Harness SuperAgent and the
+Muse-Wonder-full-1.0-Contributor model.
+
 Built with TypeScript, Vite and Phaser. Ships as a static site with local
 assets only — no runtime dependency on any AI service.
 
@@ -15,6 +21,7 @@ npm run dev        # development server
 npm run build      # type-check + production build into dist/
 npm run preview    # serve the built game at http://127.0.0.1:4173
 npm run deploy:preview  # build + upload to the Cloudflare Pages PREVIEW branch (never production)
+npm run deploy:live     # build + publish production — owner-authorized releases only
 ```
 
 Open the page, press **Enter** to fight. The whole arena stays in view.
