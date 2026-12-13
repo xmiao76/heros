@@ -3,6 +3,7 @@ import { DuelSim, EMPTY_INPUT, Fighter, InputFrame, SimEvent, mulberry32 } from 
 import { LuBuAI } from "../combat/ai";
 import { AudioEngine } from "../audio";
 import { RecordStore } from "../storage";
+import { poseTransform, resolveFrame, type VideoActions } from "./animation";
 
 const W = 1280;
 const H = 720;
@@ -17,6 +18,7 @@ interface FighterView {
   sprite: Phaser.GameObjects.Image;
   shadow: Phaser.GameObjects.Image;
   pivots: Record<string, { x: number; y: number }>;
+  videoActions: VideoActions;
   canonicalH: number;
   baseScale: number;
   nativeFacing: 1 | -1;
@@ -107,19 +109,24 @@ export class DuelScene extends Phaser.Scene {
     this.syncViews(0);
     this.refreshHud();
 
-    const w = window as unknown as { __duel?: unknown };
-    w.__duel = {
-      sim: this.sim, ai: this.ai, scene: this, records: this.records,
-      start: () => this.startFight(),
-      retry: () => this.startFight(),
-      setAiEnabled: (v: boolean) => { this.aiEnabled = v; },
-    };
+    // Test/debug hook, only exposed when explicitly requested (?seed= or
+    // ?debug=1, as used by the browser tests); normal play has no handle
+    // through which the simulation can be edited from the console.
+    if (params.has("seed") || params.has("debug")) {
+      const w = window as unknown as { __duel?: unknown };
+      w.__duel = {
+        sim: this.sim, ai: this.ai, scene: this, records: this.records,
+        start: () => this.startFight(),
+        retry: () => this.startFight(),
+        setAiEnabled: (v: boolean) => { this.aiEnabled = v; },
+      };
+    }
   }
 
   private makeView(id: "guan" | "lu", nativeFacing: 1 | -1, displayH: number): FighterView {
     const data = this.cache.json.get(`${id}-pivots`) as {
       frames: Record<string, { pivot: { x: number; y: number }; frame: { h: number } }>;
-      meta?: { bodyHeightPx?: number };
+      meta?: { bodyHeightPx?: number; videoActions?: VideoActions };
     };
     const pivots: Record<string, { x: number; y: number }> = {};
     for (const [name, fr] of Object.entries(data.frames)) pivots[name] = fr.pivot;
@@ -129,7 +136,7 @@ export class DuelScene extends Phaser.Scene {
     const shadow = this.add.image(0, 0, "shadow").setAlpha(0.34).setDepth(5);
     const sprite = this.add.image(0, 0, id, "idle");
     return {
-      sprite, shadow, pivots, canonicalH,
+      sprite, shadow, pivots, videoActions: data.meta?.videoActions ?? {}, canonicalH,
       baseScale: displayH / canonicalH, nativeFacing, lastPose: "", flashUntil: 0,
     };
   }
@@ -266,6 +273,8 @@ export class DuelScene extends Phaser.Scene {
   private focusLost(): void {
     this.pendingJ = this.pendingK = false;
     this.pendingDash = 0;
+    this.lastTap = { dir: 0, at: 0 };
+    this.input.keyboard?.resetKeys();
     if (this.sim.state === "fighting" && !this.paused) this.setPaused(true);
   }
 
@@ -286,6 +295,10 @@ export class DuelScene extends Phaser.Scene {
     this.pauseOverlay.setVisible(p);
     this.pendingJ = this.pendingK = false;
     this.pendingDash = 0;
+    this.lastTap = { dir: 0, at: 0 };
+    this.input.keyboard?.resetKeys();
+    if (p) this.audio.stopMusic();
+    else if (this.sim.state === "fighting") this.audio.startMusic();
   }
 
   private toggleMute(): void {
@@ -382,7 +395,11 @@ export class DuelScene extends Phaser.Scene {
         case "jump": this.audio.jump(); break;
         case "land": this.audio.land(false); this.dust.explode(7, sx, sy - 2); break;
         case "whoosh": this.audio.whoosh(e.move === "swing" || e.move === "rush" || e.move === "spin"); break;
-        case "warning": this.audio.warning(); break;
+        case "warning":
+          this.audio.warning(e.move);
+          if (e.move === "rush") this.dust.explode(8, sx, sy - 2);
+          else if (e.move === "spin") this.dust.explode(5, sx, sy - 2);
+          break;
         case "hit": {
           const heavy = e.move === "chain4" || e.move === "swing" || e.move === "rush";
           this.audio.hit(heavy);
@@ -423,7 +440,7 @@ export class DuelScene extends Phaser.Scene {
   }
 
   private syncFighter(f: Fighter, v: FighterView): void {
-    const pose = this.sim.poseOf(f);
+    const pose = resolveFrame(this.sim, f, v.videoActions);
     const x = this.toScreenX(f.x);
     const groundY = this.toGroundY(f.z);
     const ds = this.depthScale(f.z);
@@ -434,24 +451,14 @@ export class DuelScene extends Phaser.Scene {
       const p = v.pivots[pose] ?? { x: 0.5, y: 1 };
       v.sprite.setOrigin(p.x, p.y);
     }
-    let lean = 0;
-    const phase = this.sim.actionPhase(f);
-    if (phase === "windup") lean = -f.facing * 3.5;
-    else if (phase === "active") lean = f.facing * 2.2;
-    if (f.mode === "action" && f.action?.move.id === "dash") lean = f.facing * 7;
-    if (f.mode === "action" && f.action?.move.id === "shoulder") lean = f.facing * 9;
-    if (f.mode === "thrown") lean = -f.facing * 26;
-    if (f.mode === "free" && f.y > 0) lean = f.facing * 5;
-    let spinScaleX = 1;
-    if (f.mode === "action" && (f.action?.move.id === "burst" || f.action?.move.id === "spin") && phase === "active") {
-      spinScaleX = Math.abs(Math.cos((f.action.t / 9) * Math.PI)) * 0.55 + 0.45;
-    }
-    const breath = f.mode === "free" && f.y === 0 && !f.moving
-      ? 1 + Math.sin(this.time.now / 620 + (f.id === "lu" ? 2 : 0)) * 0.006 : 1;
+    const transform = poseTransform(this.sim, f, v.nativeFacing, this.time.now);
     v.sprite.setPosition(x, y);
-    v.sprite.setScale(v.baseScale * ds * spinScaleX, v.baseScale * ds * breath);
+    v.sprite.setScale(
+      v.baseScale * ds * transform.spinScaleX,
+      v.baseScale * ds * transform.breathScaleY,
+    );
     v.sprite.setFlipX(f.facing !== v.nativeFacing);
-    v.sprite.setAngle(lean * (f.facing === v.nativeFacing ? 1 : -1) * (v.nativeFacing === 1 ? 1 : -1));
+    v.sprite.setAngle(transform.angle);
     v.sprite.setDepth(10 + f.z * 0.1); // 10..24, below HUD (39+) and overlays (60)
     v.sprite.setTint(this.time.now < v.flashUntil ? 0xffd9c2 : 0xffffff);
     const shScale = ds * Math.max(0.45, 1 - f.y / 260);
@@ -467,10 +474,10 @@ export class DuelScene extends Phaser.Scene {
     this.luBar.width = Math.max(0, (468 * Math.max(0, l.hp)) / l.maxHp);
     this.timerText.setText(formatTime(this.sim.elapsedTicks));
     const c = this.sim.combo;
-    this.comboText.setText(c >= 2 ? `${c} HITS\nBest ${this.sim.bestCombo}` : "");
+    this.comboText.setText(c >= 1 ? `${c} HIT${c > 1 ? "S" : ""}\nBest ${this.sim.bestCombo}` : "");
     const phase = this.sim.phase;
     this.phaseText.setText(
-      this.sim.state !== "ready" && phase > 1 ? `Phase ${phase === 3 ? "III" : "II"}` : "");
+      this.sim.state !== "ready" ? `Phase ${phase === 3 ? "III" : phase === 2 ? "II" : "I"}` : "");
     this.muteText.setText(this.records.get().muted ? "Sound: Off (M)" : "Sound: On (M)");
   }
 }

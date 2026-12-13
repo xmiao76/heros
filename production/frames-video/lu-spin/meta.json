@@ -1,0 +1,97 @@
+{
+ "clip": "lu-spin.mp4",
+ "fps": 24.0,
+ "contact_index": 4,
+ "frames": [
+  {
+   "file": "00.png",
+   "src_frame": 0,
+   "pivot": {
+    "x": 0.6124,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "01.png",
+   "src_frame": 14,
+   "pivot": {
+    "x": 0.6094,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "02.png",
+   "src_frame": 26,
+   "pivot": {
+    "x": 0.4591,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "03.png",
+   "src_frame": 40,
+   "pivot": {
+    "x": 0.366,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "04.png",
+   "src_frame": 52,
+   "pivot": {
+    "x": 0.6963,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "05.png",
+   "src_frame": 66,
+   "pivot": {
+    "x": 0.4763,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "06.png",
+   "src_frame": 78,
+   "pivot": {
+    "x": 0.5951,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "07.png",
+   "src_frame": 92,
+   "pivot": {
+    "x": 0.3701,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "08.png",
+   "src_frame": 104,
+   "pivot": {
+    "x": 0.5338,
+    "y": 1.0
+   }
+  },
+  {
+   "file": "09.png",
+   "src_frame": 118,
+   "pivot": {
+    "x": 0.6291,
+    "y": 1.0
+   }
+  }
+ ],
+ "target_core_h": 455.0,
+ "loop": false,
+ "saturation": 0.92,
+ "crop": [
+  0,
+  328,
+  768,
+  527
+ ],
+ "ground_anchor_src_x": 458.0
+}
