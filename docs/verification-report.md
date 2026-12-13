@@ -76,19 +76,18 @@ to other games), so a dedicated project `duel-on-huarong-road` was created
 with production branch `main` (`wrangler.toml`). The tested `dist/` build was
 deployed to the non-production branch `preview-agent-initial-game`:
 
-- Deployment: https://c92ca217.duel-on-huarong-road.pages.dev/
-  (version-specific URL; deployment id
-  `c92ca217-c9f0-477e-884d-9f8f231b4410`, build page linked from the
-  Cloudflare dashboard)
+- Latest deployment (from the committed tree, source `2a6c4ed`):
+  https://ea56c6fa.duel-on-huarong-road.pages.dev/ (version-specific URL;
+  deployment id `ea56c6fa-2898-41cc-a1a8-76f5c0341257`). An earlier preview
+  from the pre-commit build is also retained by Pages.
 - `wrangler pages deployment list` confirms **Environment: Preview**; the
   production root `https://duel-on-huarong-road.pages.dev/` returns 404 —
   production is unchanged and has no deployment.
-- The unique URL was opened in Chrome: assets load, Enter starts the duel, a
-  blade exchange reduces Lü Bu's HP (360 → 355), a forced win shows the
+- The unique URLs were opened in Chrome: assets load, Enter starts the duel,
+  a blade exchange reduces Lü Bu's HP (360 → 355), a forced win shows the
   result overlay, and Enter retries at full health.
 - **Live release has not been published** — that requires the owner's
-  explicit instruction. (A final preview redeploy from the committed tree is
-  recorded on the PR.)
+  explicit instruction.
 
 ## Known issues / limitations
 
