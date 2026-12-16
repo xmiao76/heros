@@ -109,8 +109,13 @@ contact evidence was supplied with a new debug manual stepper
 advanced one tick at a time through a landing rush, screenshotting exact
 ticks. In `docs/screenshots/g2/rush-contact/contact-montage.png`
 (ticks 33–38 labelled with gap/HP/moveT/atlas frame), the halberd crescent
-reaches Guan Yu's weapon at tick 35 and his torso position at tick 36 —
-the same tick the sim emits the rush hit (HP 120→110, knockdown rendered).
+first touches Guan Yu's shoulder armor at tick 35, and at tick 36 the sim
+emits the rush hit (HP 120→110) with Guan Yu already rendered knocked
+down — damage within one tick of first visible contact (reviewer's precise
+reading). **G2 final verdict: `G2 · b7a0e21 | gpt-6.3-astra | PASS`** —
+limitations: staged seed-5 idle target, tick frames not normal-speed
+playback; changed rush reach to be rechecked for corner escapes at G3 and
+final reactions/contact at G4.
 Reading the montage measurements back into the sim also corrected the rush
 reach (80 → 175, halberd-forward geometry) so damage coincides with the
 body-contact tick rather than body-overlap distance. Machine record:
@@ -124,3 +129,57 @@ Spinning Breakaway, hurt/knockdown/getup sets. Traced already: slash1
 (atlas contact frame) and the Rolling Rush (above). The pending sim
 windows/damage exist and are unit-tested; G4 must trace each against its
 final frames, reusing the manual-stepper method.
+
+### G3 · Boss and pacing — submitted for review
+
+Boss behaviour per §4, all in `src/combat/ai.ts` + `sim.ts`:
+
+- **Phase boundaries** (`tests/g3.test.ts`): 181/180 and 91/90 of 300 in
+  `phaseOf` unit terms; in-game at 340 HP the crossings at 204 (60%) and
+  102 (30%) were exercised by real slash hits in the browser
+  (`docs/screenshots/g3/01–03`), threshold events fire exactly once each
+  in order, earlier moves remain legal in phase 3, phase 3 shortens AI
+  idle gaps (85–140 → 55–90 ticks).
+- **Moves**: Broad Swing windup lengthened to 32 ticks (depth sidestep
+  escape tested); Guard blocks frontal only (from-behind hit tested);
+  Grab connects only vs a vulnerable grounded target, holds, throws and
+  applies 13 damage **once on landing** (no damage during hold/flight
+  asserted per tick), missed grab → 28-tick recovery with Guan Yu free,
+  grab whiffs vs jump/wake-protection, a traded grab does not grab;
+  Spinning Breakaway armor window (ticks 6–36) takes damage without
+  interruption and hits both sides once; Rolling Rush corner escapes
+  by depth **and** by jump re-verified at the corrected 175 reach
+  (G2 reviewer carry-over); no post-KO damage from in-flight moves.
+- **No three consecutive uses**: asserted over full scripted duels on five
+  seeds (scheduled + reactive + plan paths all record through one rule).
+- **Rush reachability defect found and fixed during pacing work**: the rush
+  band could never be entered organically. The AI now forms a rush plan
+  (long-range selection or scheduled choice) and *backsteps* at burst
+  speed to create charge distance when the player crowds him, with a
+  wall-expiry. Organic rush also observed unforced in the browser run
+  (`docs/screenshots/g3/10-organic-rush.png`, idle target knocked down).
+- **Pacing (scripted bot, explicitly not a human result)** —
+  `tests/balance.test.ts`, bot plays the §4 counter-strategy with
+  frame-perfect reactions. Final tuning (Lü Bu 340 HP):
+
+  | Seed | Result | Time | Guan HP left | Boss moves (guard/swing/rush/grab/spin) |
+  | --- | --- | --- | --- | --- |
+  | 1 | win | 68.0 s | 111 | 17/18/2/1/4 |
+  | 7 | win | 68.8 s | 111 | 16/22/1/6/3 |
+  | 42 | win | 66.9 s | 102 | 15/17/3/2/3 |
+  | 99 | win | 66.3 s | 110 | 15/12/3/4/3 |
+  | 1234 | win | 73.8 s | 81 | 15/15/7/2/4 |
+  | 2026 | win | 83.0 s | 81 | 19/22/8/4/4 |
+
+  Interpretation, stated honestly: a frame-perfect bot wins in 66–83 s
+  while taking almost no damage, i.e. it is *faster and safer* than any
+  human. The 90–150 s practiced-human target is therefore plausible but
+  **not proven** by these runs; no human playthrough timing exists yet.
+  Tuning history this gate: boss idle gaps lengthened, swing warning
+  25→32 ticks, reactive guard 0.5→0.35 with longer cooldown, Lü Bu
+  300→340 HP.
+- Grab/spin browser sequences at exact ticks in
+  `docs/screenshots/g3/04–09` with `grab-trace.json` (grab simulation
+  sync is what G3 claims; grab/spin *animation* remains G4 — the current
+  shots show idle-frame fallbacks, e.g. the two fighters face-to-face
+  during the hold).

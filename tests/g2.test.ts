@@ -115,7 +115,7 @@ describe('G2 retry reset (sim level)', () => {
     const s = createSim(11); stage(s, 150);
     s.guan.chainStage = 2; s.guan.chainWindow = 40;
     startMove(s, s.lu, 'swing');
-    s.lu.moveT = 20; // swing connects 5 ticks later, inside slash2 startup
+    s.lu.moveT = 27; // swing connects 5 ticks later, inside slash2 startup
     stepSim(s, inp({ j: true }));
     expect(s.guan.moveId).toBe('slash2');
     for (let i = 0; i < 10; i++) stepSim(s, inp({}));

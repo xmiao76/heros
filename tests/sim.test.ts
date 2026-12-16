@@ -138,7 +138,7 @@ describe('player combat rules (§3)', () => {
     const s2 = createSim(7); placeClose(s2, 150);
     s2.guan.y = 110; s2.guan.vy = 3; // still high when the swing window opens
     startMove(s2, s2.lu, 'swing');
-    s2.lu.moveT = 20; // active window (25-30) opens in 5 ticks, Guan still airborne
+    s2.lu.moveT = 27; // active window (32-37) opens in 5 ticks, Guan still airborne
     const hp2 = s2.guan.hp;
     for (let i = 0; i < 14; i++) stepSim(s2, inp({}));
     expect(s2.guan.hp).toBe(hp2);
@@ -191,7 +191,7 @@ describe('player combat rules (§3)', () => {
     s.guan.hp = 4; s.lu.hp = 4;
     startMove(s, s.guan, 'slash1');
     startMove(s, s.lu, 'swing');
-    s.lu.moveT = 14; // align swing active window with slash (25-11=14 offset)
+    s.lu.moveT = 21; // align swing active window with slash (32-11=21 offset)
     for (let i = 0; i < 30 && s.outcome === 'fighting'; i++) stepSim(s, inp({}));
     expect(s.outcome).toBe('draw');
   });

@@ -34,6 +34,8 @@ export interface AiMemory {
    *  the rush band (150–360) is never evaluated because approach returns
    *  first (G2 reviewer catch). */
   plan: 'rush' | 'close' | null;
+  /** ticks spent executing the current plan (backstep expiry at walls) */
+  planT: number;
 }
 
 export interface AiIntent {
@@ -43,7 +45,7 @@ export interface AiIntent {
 }
 
 export function createAiMemory(): AiMemory {
-  return { cooldown: 45, lastMoves: [], guardCooldown: 0, spinCooldown: 0, sinceHit: 9999, hitsTakenRecent: 0, plan: null };
+  return { cooldown: 45, lastMoves: [], guardCooldown: 0, spinCooldown: 0, sinceHit: 9999, hitsTakenRecent: 0, plan: null, planT: 0 };
 }
 
 export function phaseOf(hp: number, maxHp: number): 1 | 2 | 3 {
@@ -98,10 +100,10 @@ export function decide(mem: AiMemory, self: FighterView, foe: FighterView, rng: 
     adx <= 190 &&
     adz <= 28 &&
     Math.sign(dx) === self.facing &&
-    rng() < 0.5 &&
+    rng() < 0.35 &&
     !wouldBeThird(mem, 'guard')
   ) {
-    mem.guardCooldown = 150;
+    mem.guardCooldown = 210;
     mem.cooldown = Math.max(mem.cooldown, 20);
     return { moveX: 0, moveZ: 0, act: 'guard' };
   }
@@ -112,20 +114,42 @@ export function decide(mem: AiMemory, self: FighterView, foe: FighterView, rng: 
   const wantGrab = phase >= 2 && foeVulnerableGrounded && !wouldBeThird(mem, 'grab');
   const stopAt = wantGrab ? 52 : 118;
 
-  // Long-range plan: chosen once when the cooldown has expired outside swing
-  // range, executed during the approach, cleared when any move starts.
-  if (mem.cooldown <= 0 && adx > 190) {
-    if (mem.plan === null) {
-      mem.plan = !wouldBeThird(mem, 'rush') && rng() < 0.45 ? 'rush' : 'close';
-    }
-    if (mem.plan === 'rush' && adx <= 360 && adz <= 60) {
+  // Rush plan execution: the boss creates his own rush distance. If already
+  // in the band he fires; if too close he backsteps (a deliberate, readable
+  // retreat) until the band is reached; a wall-trapped plan expires.
+  if (mem.plan === 'rush' && mem.cooldown <= 0) {
+    mem.planT += 1;
+    if (adx >= 175 && adx <= 380 && adz <= 60) {
       mem.plan = null;
-      mem.cooldown = phase === 3 ? 34 + Math.floor(rng() * 26) : 55 + Math.floor(rng() * 45);
+      mem.planT = 0;
+      mem.cooldown = phase === 3 ? 55 + Math.floor(rng() * 35) : 85 + Math.floor(rng() * 55);
       return { moveX: 0, moveZ: 0, act: 'rush' };
     }
+    if (mem.planT > 100) {
+      mem.plan = null;
+      mem.planT = 0;
+      mem.cooldown = 30;
+    } else {
+      return {
+        moveX: adx < 175 ? (dx > 0 ? -1 : 1) : adx > 380 ? (dx > 0 ? 1 : -1) : 0,
+        moveZ: adz > 10 ? (dz > 0 ? 1 : -1) : 0,
+        act: null,
+      };
+    }
+  }
+  // Long-range plan selection: chosen once when the cooldown has expired
+  // outside swing range, executed during the approach (or backstep above).
+  if (mem.cooldown <= 0 && adx > 150 && mem.plan === null) {
+    mem.plan = !wouldBeThird(mem, 'rush') && rng() < 0.5 ? 'rush' : 'close';
+    mem.planT = 0;
+    if (mem.plan === 'rush') return decide(mem, self, foe, rng);
   }
 
-  if (mem.cooldown > 0 || adx > stopAt + 8 || adz > 14) {
+  // When the cooldown has expired, mid-range (up to 195) goes straight to
+  // the scheduled choice so the 150–185 overlap of swing/rush bands is
+  // actually reachable; approaching first would close past the rush band.
+  const decisionRange = mem.cooldown <= 0 ? 195 : stopAt + 8;
+  if (mem.cooldown > 0 || adx > decisionRange || adz > 14) {
     // Move: align depth first when far in depth, else close horizontally.
     // One approach tick turns (movement sets facing in the sim).
     let moveX: -1 | 0 | 1 = 0;
@@ -139,8 +163,10 @@ export function decide(mem: AiMemory, self: FighterView, foe: FighterView, rng: 
   // --- Scheduled attack choice (in range and off cooldown) ---
   const options: Array<{ move: AiIntent['act']; weight: number }> = [];
   if (adx <= 185 && adz <= 26) options.push({ move: 'swing', weight: 5 });
-  if (adx >= 150 && adx <= 360 && adz <= 60) options.push({ move: 'rush', weight: 3 });
-  if (mem.guardCooldown <= 0) options.push({ move: 'guard', weight: 1.2 });
+  // Rush is choosable at close range too: choosing it below band starts the
+  // backstep plan instead of firing point-blank (handled below).
+  if (adx >= 60 && adx <= 380 && adz <= 60) options.push({ move: 'rush', weight: 2.6 });
+  if (mem.guardCooldown <= 0) options.push({ move: 'guard', weight: 0.7 });
   if (phase >= 2 && wantGrab && adx <= 72 && adz <= 18) options.push({ move: 'grab', weight: 4 });
   if (phase === 3 && mem.spinCooldown <= 0 && adx <= 145 && adz <= 30) options.push({ move: 'spin', weight: 2 });
 
@@ -160,10 +186,17 @@ export function decide(mem: AiMemory, self: FighterView, foe: FighterView, rng: 
       break;
     }
   }
+  if (chosen === 'rush' && adx < 175) {
+    // Too close to charge: switch to the backstep plan and execute it.
+    mem.plan = 'rush';
+    mem.planT = 0;
+    return decide(mem, self, foe, rng);
+  }
   mem.plan = null;
-  if (chosen === 'guard') mem.guardCooldown = 150;
+  mem.planT = 0;
+  if (chosen === 'guard') mem.guardCooldown = 210;
   if (chosen === 'spin') mem.spinCooldown = 420;
-  // Phase 3 shortens idle gaps (§4).
-  mem.cooldown = phase === 3 ? 34 + Math.floor(rng() * 26) : 55 + Math.floor(rng() * 45);
+  // Phase 3 shortens idle gaps (§4) — from ~1.4–2.3 s down to ~0.9–1.5 s.
+  mem.cooldown = phase === 3 ? 55 + Math.floor(rng() * 35) : 85 + Math.floor(rng() * 55);
   return { moveX: 0, moveZ: 0, act: chosen };
 }

@@ -111,7 +111,7 @@ await page.keyboard.press('Enter');
 await until(() => window.__duel.scene.sim.tick >= 2, 'retry ticking');
 const retryProbe = await probe();
 log.retryProbe = retryProbe;
-log.retryReset = retryProbe.mode === 'fighting' && retryProbe.guanHp === 120 && retryProbe.luHp === 300 && retryProbe.guanX === 505 && retryProbe.luX >= 755 && retryProbe.tick <= 12;
+log.retryReset = retryProbe.mode === 'fighting' && retryProbe.guanHp === 120 && retryProbe.luHp === 340 && retryProbe.guanX === 505 && retryProbe.luX >= 755 && retryProbe.tick <= 12;
 await snap('06-retry.png');
 
 // Defeat: stage Guan Yu at 5 HP in front of Lü Bu, let a forced swing land.
@@ -132,7 +132,7 @@ await page.keyboard.press('Enter');
 await until(() => window.__duel.scene.sim.tick >= 2, 'second retry ticking');
 const retry2Probe = await probe();
 log.secondRetryProbe = retry2Probe;
-log.secondRetryReset = retry2Probe.mode === 'fighting' && retry2Probe.guanHp === 120 && retry2Probe.luHp === 300 && retry2Probe.guanX === 505;
+log.secondRetryReset = retry2Probe.mode === 'fighting' && retry2Probe.guanHp === 120 && retry2Probe.luHp === 340 && retry2Probe.guanX === 505;
 await snap('08-retry-again.png');
 
 // Arrow keys + depth movement (AI decisions frozen again for determinism).
@@ -180,15 +180,15 @@ log.jumpProbe = jumpProbe;
 await page.keyboard.up('j');
 await snap('09-held-input-guards.png');
 
-// Boss-bar threshold markers: at exactly 180 HP (60%) and 90 HP (30%) the
-// red fill's left edge must coincide with a white marker (right-anchored bar).
-await page.evaluate(() => window.__duel.setLuHp(180));
+// Boss-bar threshold markers: at exactly 204 HP (60% of 340) and 102 HP
+// (30%) the red fill's left edge must coincide with a white marker.
+await page.evaluate(() => window.__duel.setLuHp(204));
 await page.waitForTimeout(250);
-await snap('10-bar-at-180hp.png');
-await page.evaluate(() => window.__duel.setLuHp(90));
+await snap('10-bar-at-204hp.png');
+await page.evaluate(() => window.__duel.setLuHp(102));
 await page.waitForTimeout(250);
-await snap('11-bar-at-90hp.png');
-log.barMarkerShots = '10-bar-at-180hp.png / 11-bar-at-90hp.png: marker x = 834 + 430*(1-t); fill left edge at 180 HP = 834+430*0.4=1006, at 90 HP = 834+430*0.7=1135';
+await snap('11-bar-at-102hp.png');
+log.barMarkerShots = '10-bar-at-204hp.png / 11-bar-at-102hp.png: marker x = 834 + 430*(1-t); fill left edge at 60% HP = 834+430*0.4=1006, at 30% HP = 834+430*0.7=1135';
 
 fs.writeFileSync(path.join(outDir, 'g2-capture-log.json'), JSON.stringify(log, null, 1));
 console.log(JSON.stringify({ focusLossPaused: log.focusLossPaused, simFrozenWhilePaused: log.simFrozenWhilePaused, resumedWithP: log.resumedWithP, resumedWithEnter: log.resumedWithEnter, mutePersisted: log.mutePersisted, victoryShown: log.victoryShown, fastestWinStored: log.fastestWinStored, retryReset: log.retryReset, defeatShown: log.defeatShown, secondRetryReset: log.secondRetryReset, arrowKeysMove: log.arrowKeysMove, heldDirectionSuppressedAfterPausedR: log.heldDirectionSuppressedAfterPausedR, movesAfterReleaseAndRepress: log.movesAfterReleaseAndRepress, heldJFreshKIsJumpNotBurst: log.heldJFreshKIsJumpNotBurst, consoleErrors: log.console.length, pageErrors: log.pageErrors.length }));

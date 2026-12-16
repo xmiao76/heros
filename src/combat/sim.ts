@@ -7,7 +7,7 @@ import { createAiMemory, decide, phaseOf, recordMove, type AiMemory } from './ai
 export const TICK = 1 / 60;
 export const ARENA = { minX: 80, maxX: 1200, minZ: 0, maxZ: 150 };
 export const GUAN_MAX_HP = 120;
-export const LU_MAX_HP = 300;
+export const LU_MAX_HP = 340; // tuned at G3 against the scripted pacing bot
 
 export interface InputFrame {
   left: boolean;
@@ -58,7 +58,7 @@ export const MOVES: Record<string, MoveDef> = {
   jumpkick: { duration: 60, activeStart: 3, activeEnd: 40, damage: 8, reachMin: 0, reachMax: 105, dzTolerance: 24, maxTargetY: 130, push: 12 },
   burst: { duration: 38, activeStart: 10, activeEnd: 25, damage: 12, reachMin: 0, reachMax: 125, bothSides: true, dzTolerance: 30, maxTargetY: 70, push: 16, knockdown: true, armorStart: 3, armorEnd: 26 },
   // Lü Bu
-  swing: { duration: 46, activeStart: 25, activeEnd: 30, damage: 11, reachMin: 25, reachMax: 185, dzTolerance: 26, maxTargetY: 65, push: 12, warn: true, travelSpeed: 0.8, travelStart: 22, travelEnd: 30 },
+  swing: { duration: 54, activeStart: 32, activeEnd: 37, damage: 11, reachMin: 25, reachMax: 185, dzTolerance: 26, maxTargetY: 65, push: 12, warn: true, travelSpeed: 0.8, travelStart: 29, travelEnd: 37 },
   guard: { duration: 32, activeStart: 99, activeEnd: 98, damage: 0, reachMin: 0, reachMax: 0, dzTolerance: 0, maxTargetY: 0, push: 0, warn: true },
   rushWarn: { duration: 20, activeStart: 99, activeEnd: 98, damage: 0, reachMin: 0, reachMax: 0, dzTolerance: 0, maxTargetY: 0, push: 0, warn: true },
   // reachMax reflects the halberd held forward in the rush frames. Measured
@@ -509,7 +509,10 @@ function luControl(s: SimState): void {
     startMove(s, f, intent.act === 'rush' ? 'rushWarn' : intent.act);
     return;
   }
-  const speedX = 2.15;
+  // Backstepping to create rush distance is a deliberate burst of speed —
+  // otherwise a pursuing player (3.1/tick) can pin him below the band
+  // forever and the rush could never happen in a real duel.
+  const speedX = mem.plan === 'rush' ? 3.5 : 2.15;
   const speedZ = 1.6;
   if (intent.moveX !== 0) f.facing = intent.moveX;
   const nx = clamp(f.x + intent.moveX * speedX, ARENA.minX, ARENA.maxX);
