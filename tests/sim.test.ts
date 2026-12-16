@@ -1,4 +1,5 @@
-import { createSim, stepSim, runScript, startMove, MOVES, NO_INPUT, type InputFrame } from '../src/combat/sim';
+import { createSim, stepSim, runScript, startMove, MOVES, NO_INPUT, type InputFrame, type SimState } from '../src/combat/sim';
+import { FixedStepAccumulator, STEP_MS } from '../src/combat/driver';
 
 const inp = (p: Partial<InputFrame>): InputFrame => ({ ...NO_INPUT, ...p });
 const hold = (frames: InputFrame[], input: InputFrame, n: number) => { for (let i = 0; i < n; i++) frames.push(input); };
@@ -12,35 +13,50 @@ function placeClose(sim: ReturnType<typeof createSim>, dx = 130, dz = 0) {
 }
 
 describe('determinism / render-rate independence', () => {
-  it('same seed + inputs produce identical traces regardless of chunking', () => {
-    const frames: InputFrame[] = [];
-    hold(frames, inp({ right: true }), 90);
-    frames.push(inp({ j: true }));
-    hold(frames, inp({}), 60);
-    frames.push(inp({ k: true }));
-    hold(frames, inp({ right: true }), 30);
-    frames.push(inp({ j: true }));
-    hold(frames, inp({}), 120);
+  it('real render deltas at 30/60/144 Hz and irregular chunking produce identical traces', () => {
+    // Input as a function of sim tick (what the scene samples per tick).
+    const inputAt = (tick: number): InputFrame => {
+      if (tick <= 90) return inp({ right: true });
+      if (tick === 91) return inp({ j: true });
+      if (tick === 152) return inp({ k: true });
+      if (tick >= 153 && tick <= 182) return inp({ right: true });
+      if (tick === 183) return inp({ j: true });
+      return inp({});
+    };
+    const TOTAL_MS = 304 * STEP_MS; // exactly 304 ticks of game time
+    const traceOf = (s: SimState) =>
+      `${s.tick}|${Math.round(s.guan.x)},${Math.round(s.guan.z)},${Math.round(s.guan.y)},${s.guan.hp},${s.guan.state}/${s.guan.moveId ?? '-'}|` +
+      `${Math.round(s.lu.x)},${Math.round(s.lu.z)},${Math.round(s.lu.y)},${s.lu.hp},${s.lu.state}/${s.lu.moveId ?? '-'}|${s.outcome}|${s.events.map((e) => e.type).join(',')}`;
 
-    const a = runScript(42, frames);
-    // "Different render rates": replay the same per-tick inputs but consume
-    // them in irregular render chunks through the same fixed-step API.
-    const s = createSim(42);
-    const trace: string[] = [];
-    let i = 0;
-    const chunks = [1, 3, 2, 5, 1, 4];
-    let c = 0;
-    while (i < frames.length) {
-      const n = chunks[c++ % chunks.length]!;
-      for (let k = 0; k < n && i < frames.length; k++, i++) {
-        stepSim(s, frames[i]!);
-        trace.push(
-          `${s.tick}|${Math.round(s.guan.x)},${Math.round(s.guan.z)},${Math.round(s.guan.y)},${s.guan.hp},${s.guan.state}/${s.guan.moveId ?? '-'}|` +
-          `${Math.round(s.lu.x)},${Math.round(s.lu.z)},${Math.round(s.lu.y)},${s.lu.hp},${s.lu.state}/${s.lu.moveId ?? '-'}|${s.outcome}|${s.events.map((e) => e.type).join(',')}`,
-        );
+    // Drive the sim exactly as DuelScene does: render deltas -> accumulator
+    // -> N fixed steps. Partitions of the same total duration at different
+    // frame rates (the final partial frame makes each sum exactly TOTAL_MS).
+    const drive = (frameMs: (i: number) => number): string[] => {
+      const s = createSim(42);
+      const acc = new FixedStepAccumulator();
+      const trace: string[] = [];
+      let elapsed = 0;
+      let i = 0;
+      while (elapsed < TOTAL_MS - 1e-9) {
+        const delta = Math.min(frameMs(i++), TOTAL_MS - elapsed);
+        elapsed += delta;
+        let due = acc.ticksDue(delta);
+        while (due-- > 0) {
+          stepSim(s, inputAt(s.tick + 1));
+          trace.push(traceOf(s));
+        }
       }
-    }
-    expect(trace).toEqual(a.trace);
+      return trace;
+    };
+
+    const at60 = drive(() => 1000 / 60);
+    const at30 = drive(() => 1000 / 30);
+    const at144 = drive(() => 1000 / 144);
+    const irregular = drive((i) => [41.7, 8.3, 16.7, 25, 4.2][i % 5]!);
+    expect(at60).toHaveLength(304);
+    expect(at30).toEqual(at60);
+    expect(at144).toEqual(at60);
+    expect(irregular).toEqual(at60);
   });
 
   it('different seeds can diverge (AI uses the seeded RNG)', () => {

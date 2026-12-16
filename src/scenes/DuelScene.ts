@@ -3,6 +3,7 @@ import {
   ARENA, createSim, stepSim, startMove, NO_INPUT,
   type Fighter, type InputFrame, type SimState,
 } from '../combat/sim';
+import { FixedStepAccumulator } from '../combat/driver';
 import { chooseFrame, type AnimData } from './animation';
 import { GameAudio } from '../audio';
 import { loadRecords, saveRecords, type Records } from '../storage';
@@ -24,7 +25,7 @@ function depthScale(z: number): number {
 export class DuelScene extends Phaser.Scene {
   private sim: SimState;
   private mode: Mode = 'ready';
-  private accumulator = 0;
+  private readonly driver = new FixedStepAccumulator();
   private guanSprite!: Phaser.GameObjects.Image;
   private luSprite!: Phaser.GameObjects.Image;
   private guanShadow!: Phaser.GameObjects.Ellipse;
@@ -41,6 +42,8 @@ export class DuelScene extends Phaser.Scene {
   private records: Records;
   private prevPositions = new Map<string, { x: number; z: number }>();
   private startedAtTick = 0;
+  /** inputs physically held across a retry: ignored until each is released */
+  private suppressed: InputFrame = { ...NO_INPUT };
   private lastPhase: 1 | 2 | 3 = 1;
   private whooshedFor = new Set<string>();
   private readonly seed: number;
@@ -146,9 +149,15 @@ export class DuelScene extends Phaser.Scene {
 
   private restart(): void {
     this.sim = createSim(this.seed);
-    // No held-input leak into the retry: keys physically held at this moment
-    // become the new sim's baseline, so they cannot register as fresh presses.
-    this.sim.guan.prevInput = this.readInputRaw();
+    // No held-input leak into the retry: (a) keys physically held at this
+    // moment become the new sim's press baseline, and (b) each held input
+    // is suppressed at scene level until it has been released once, so a
+    // held direction does not walk the fighter either. The fixed-step
+    // accumulator is also reset so no partial tick carries over.
+    const held = this.readInputRaw();
+    this.sim.guan.prevInput = held;
+    this.suppressed = { ...held };
+    this.driver.reset();
     this.startedAtTick = 0;
     this.lastPhase = 1;
     this.whooshedFor.clear();
@@ -168,6 +177,7 @@ export class DuelScene extends Phaser.Scene {
   private setPaused(paused: boolean): void {
     if (paused && this.mode === 'fighting') {
       this.mode = 'paused';
+      this.driver.reset(); // no partial tick leaks across a pause either
       this.audio.stopMusic();
       this.centerText.setText('Paused');
       this.subText.setText(
@@ -196,23 +206,20 @@ export class DuelScene extends Phaser.Scene {
 
   private readInput(): InputFrame {
     if (this.mode !== 'fighting') return { ...NO_INPUT };
-    const k = this.keys;
-    return {
-      left: k.left!.isDown || k.left2!.isDown,
-      right: k.right!.isDown || k.right2!.isDown,
-      up: k.up!.isDown || k.up2!.isDown,
-      down: k.down!.isDown || k.down2!.isDown,
-      j: k.j!.isDown,
-      k: k.k!.isDown,
-    };
+    const raw = this.readInputRaw();
+    const out = { ...raw };
+    (Object.keys(out) as Array<keyof InputFrame>).forEach((key) => {
+      if (!raw[key]) this.suppressed[key] = false; // released: input live again
+      else if (this.suppressed[key]) out[key] = false; // still held from before retry
+    });
+    return out;
   }
 
   update(_time: number, deltaMs: number): void {
     if (this.mode === 'fighting') {
-      this.accumulator += Math.min(deltaMs, 100);
-      const stepMs = 1000 / 60;
-      while (this.accumulator >= stepMs) {
-        this.accumulator -= stepMs;
+      let steps = this.driver.ticksDue(deltaMs);
+      while (steps > 0) {
+        steps -= 1;
         const before = new Map([
           ['guan', { x: this.sim.guan.x, z: this.sim.guan.z }],
           ['lu', { x: this.sim.lu.x, z: this.sim.lu.z }],
@@ -306,9 +313,12 @@ export class DuelScene extends Phaser.Scene {
     };
     bar(16, 430, this.sim.guan.hp / this.sim.guan.maxHp, 0x4da35a, false);
     bar(834, 430, this.sim.lu.hp / this.sim.lu.maxHp, 0xc0392b, true);
-    // Phase thresholds on Lü Bu's bar (§1): 60% and 30% from the right (depletes leftward flip).
+    // Phase thresholds on Lü Bu's bar (§1): the bar is right-anchored and
+    // depletes leftward, so "60% HP remaining" is where the fill's left
+    // edge sits at 60% — x + w*(1 - 0.6). (Markers at 0.6w/0.3w from the
+    // left would indicate 40%/70% remaining — reviewer catch, G2.)
     g.fillStyle(0xf3e9d2, 0.95);
-    for (const t of [0.6, 0.3]) g.fillRect(834 + 430 * t - 1, 39, 2, 18);
+    for (const t of [0.6, 0.3]) g.fillRect(834 + 430 * (1 - t) - 1, 39, 2, 18);
 
     const elapsed = ((this.sim.tick - this.startedAtTick) / 60).toFixed(1);
     const phaseLabel = ['Phase I', 'Phase II', 'Phase III'][this.sim.phase - 1];

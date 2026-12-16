@@ -1,4 +1,5 @@
 import { createSim, stepSim, startMove, MOVES, NO_INPUT, type InputFrame } from '../src/combat/sim';
+import { createAiMemory, decide } from '../src/combat/ai';
 import { loadRecords, saveRecords } from '../src/storage';
 import animData from '../src/anim-data.json';
 
@@ -85,11 +86,77 @@ describe('G2 retry reset (sim level)', () => {
     expect(fresh.tick).toBe(0);
     expect(fresh.guan.hp).toBe(fresh.guan.maxHp);
     expect(fresh.lu.hp).toBe(fresh.lu.maxHp);
-    expect(fresh.guan.x).toBe(390);
-    expect(fresh.lu.x).toBe(890);
+    expect(fresh.guan.x).toBe(505);
+    expect(fresh.lu.x).toBe(775);
     expect(fresh.combo).toBe(0);
     expect(fresh.phase).toBe(1);
     expect(fresh.outcome).toBe('fighting');
+  });
+
+  it('J+K on the same tick as a double-tap starts Burst, not dash/shoulder', () => {
+    const s = createSim(11); stage(s, 400);
+    stepSim(s, inp({ right: true })); // first tap
+    stepSim(s, inp({}));
+    stepSim(s, inp({ right: true, j: true, k: true })); // second tap + J+K together
+    expect(s.guan.moveId).toBe('burst');
+  });
+
+  it('J+K during an in-progress dash cancels into Burst, not shoulder', () => {
+    const s = createSim(11); stage(s, 400);
+    stepSim(s, inp({ right: true }));
+    stepSim(s, inp({}));
+    stepSim(s, inp({ right: true }));
+    expect(s.guan.moveId).toBe('dash');
+    stepSim(s, inp({ j: true, k: true }));
+    expect(s.guan.moveId).toBe('burst');
+  });
+
+  it('an interrupted unconfirmed slash breaks the chain', () => {
+    const s = createSim(11); stage(s, 150);
+    s.guan.chainStage = 2; s.guan.chainWindow = 40;
+    startMove(s, s.lu, 'swing');
+    s.lu.moveT = 20; // swing connects 5 ticks later, inside slash2 startup
+    stepSim(s, inp({ j: true }));
+    expect(s.guan.moveId).toBe('slash2');
+    for (let i = 0; i < 10; i++) stepSim(s, inp({}));
+    expect(s.guan.state).toBe('hurt'); // interrupted before its active window
+    expect(s.guan.chainStage).toBe(1);
+    for (let i = 0; i < 20; i++) stepSim(s, inp({}));
+    stepSim(s, inp({ j: true }));
+    expect(s.guan.moveId).toBe('slash1'); // does not resume at slash2
+  });
+
+  it('landed Rolling Rush: damage once, on the first contact tick (±1)', () => {
+    const s = createSim(11); stage(s, 320);
+    startMove(s, s.lu, 'rushWarn');
+    let firstContactTick: number | null = null;
+    let hitTick: number | null = null;
+    for (let i = 0; i < 90; i++) {
+      // Contact is judged on pre-step positions: the rush travels 10.5/tick,
+      // so visible contact begins the tick the gap closes to reachMax.
+      // (Post-step positions already include hit pushback, which would
+      // falsely delay the observed contact by the push distance.)
+      const preGap = Math.abs(s.guan.x - s.lu.x);
+      const wasRushing = s.lu.moveId === 'rush';
+      stepSim(s, inp({}));
+      if (firstContactTick === null && wasRushing && preGap - 10.5 <= MOVES['rush']!.reachMax) {
+        firstContactTick = s.tick;
+      }
+      if (hitTick === null && s.events.some((e) => e.type === 'hit' && e.move === 'rush')) hitTick = s.tick;
+    }
+    expect(firstContactTick).not.toBeNull();
+    expect(hitTick).not.toBeNull();
+    expect(Math.abs(hitTick! - firstContactTick!)).toBeLessThanOrEqual(1);
+    expect(s.guan.hp).toBe(s.guan.maxHp - MOVES['rush']!.damage); // exactly once
+  });
+
+  it('AI can actually reach the scheduled rush band during an approach', () => {
+    const mem = createAiMemory();
+    mem.cooldown = 0;
+    const self = { x: 820, z: 75, y: 0, hp: 300, maxHp: 300, facing: -1 as const, state: 'free', moveId: null, wakeProtect: 0 };
+    const foe = { x: 520, z: 75, y: 0, hp: 120, maxHp: 120, facing: 1 as const, state: 'free', moveId: null, wakeProtect: 0 };
+    const intent = decide(mem, self, foe, () => 0.1); // plan roll < 0.45 -> rush plan, band already entered
+    expect(intent.act).toBe('rush');
   });
 
   it('held J seeded into prevInput does not register as a press (retry leak guard)', () => {

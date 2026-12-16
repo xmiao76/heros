@@ -68,6 +68,40 @@ Evidence:
   second retry; zero console/page errors. KO paths staged via the `?seed`
   debug HP setters (disclosed); draw is covered at unit level.
 
+G2 first verdict: REWORK (`0bf32ab`). Fixes, each with regression evidence:
+- Held controls leaked into retry (movement is level-triggered, so the
+  `prevInput` seed alone was insufficient; held J + fresh K also read as
+  Burst). Scene now suppresses every input held across a restart until it
+  is released once, and the fixed-step accumulator is reset on
+  restart/pause. Browser retest: paused-R restart with D held → Guan Yu
+  stays at x=505 for 30+ ticks, moves after release+re-press; held J +
+  fresh K after retry → plain jump (y>0, no Burst).
+- J+K vs double-tap dash: Right, neutral, Right+J+K produced shoulder.
+  Burst is now evaluated before tap/dash handling and may cancel a dash;
+  two new unit tests pin both orders.
+- An interrupted unconfirmed slash kept its chain stage (interruption
+  bypassed `endMove`). Chain settlement now runs on every slash ending,
+  including hit interruption; unit test reproduces the reviewer's probe.
+- Boss-bar threshold markers indicated 70%/40% remaining instead of
+  60%/30% on the right-anchored bar. Fixed to `x + w*(1-t)`; screenshots
+  at exactly 180 and 90 HP show the fill edge on the marker
+  (`docs/screenshots/g2/10-bar-at-180hp.png`, `11-bar-at-90hp.png`).
+- Opening gap was 500 units; §1 says "just outside attack range" (longest
+  reach 185). Starts are now 505/775 (270 gap, `START_X`).
+- Landed-rush contact trace supplied now that rush animation ships:
+  damage exactly once on the first tick the gap closes to the rush reach,
+  measured on pre-step positions (post-step includes hit pushback).
+- Render-rate test replaced: the accumulator is now a pure
+  `FixedStepAccumulator` (`src/combat/driver.ts`, used by the scene) and
+  the test drives real millisecond deltas at 30/60/144 Hz plus an
+  irregular partition of the same total duration — identical 304-tick
+  traces.
+- Rush band unreachable (flagged as G3 risk, fixed early): the AI now
+  picks an approach plan (`rush`/`close`) when its cooldown expires at
+  long range and fires the rush when the band is entered; unit-tested.
+- Browser capture additionally exercises arrow-key movement in depth and
+  the paused-R path. 28 unit tests pass; all capture checks true.
+
 Damage timings still pending G4 (no final animation yet, so no contact-frame
 claim is made for them): slash stages 2–4 (distinct clips), shoulder,
 jump-kick, Burst spin, Broad Swing, Rolling Rush body contact, Grab/Throw,

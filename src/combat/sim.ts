@@ -166,11 +166,16 @@ function makeFighter(id: FighterId, x: number, facing: 1 | -1): Fighter {
   };
 }
 
+/** Opening positions (§1: "just outside attack range" — the longest reach
+ *  in the game is Lü Bu's 185-unit swing, so a 270-unit gap needs roughly
+ *  two steps to close). */
+export const START_X = { guan: 505, lu: 775 } as const;
+
 export function createSim(seed = 1234567): SimState {
   return {
     tick: 0,
-    guan: makeFighter('guan', 390, 1),
-    lu: makeFighter('lu', 890, -1),
+    guan: makeFighter('guan', START_X.guan, 1),
+    lu: makeFighter('lu', START_X.lu, -1),
     outcome: 'fighting',
     combo: 0, comboTimer: 0, bestCombo: 0,
     phase: 1, phase2Fired: false, phase3Fired: false,
@@ -196,7 +201,7 @@ function emit(s: SimState, e: SimEvent): void {
 export function startMove(s: SimState, f: Fighter, moveId: string): boolean {
   const legal = f.id === 'guan' ? GUAN_MOVES.has(moveId) : LU_MOVES.has(moveId);
   if (!legal) return false;
-  const fromDash = f.state === 'move' && f.moveId === 'dash' && moveId === 'shoulder';
+  const fromDash = f.state === 'move' && f.moveId === 'dash' && (moveId === 'shoulder' || moveId === 'burst');
   const chainOk = f.state === 'move' && f.moveId === 'grab' && moveId === 'grabHold';
   const rushChain = f.state === 'move' && ((f.moveId === 'rushWarn' && moveId === 'rush') || (f.moveId === 'rush' && moveId === 'rushRecover'));
   const grabChain = f.state === 'move' && f.moveId === 'grab' && moveId === 'grabMiss';
@@ -228,20 +233,29 @@ export function startMove(s: SimState, f: Fighter, moveId: string): boolean {
   return true;
 }
 
-function endMove(s: SimState, f: Fighter): void {
+/**
+ * Settle Guan Yu's slash chain for a slash that is ending for ANY reason —
+ * natural finish, miss, block, or being interrupted by a hit. A chain stage
+ * is carried forward only by a confirmed hit (§3); everything else resets
+ * to slash1. (Interruption used to clear moveId directly, bypassing this —
+ * G2 reviewer catch.)
+ */
+function settleChain(s: SimState, f: Fighter): void {
   const id = f.moveId;
-  // Chain bookkeeping for Guan's slashes: a miss or a block breaks the chain.
-  if (f.id === 'guan' && id !== null && id.startsWith('slash')) {
-    if (f.hitConnected) {
-      f.chainStage = Math.min(4, f.chainStage + 1);
-      if (id === 'slash4') f.chainStage = 1;
-      f.chainWindow = 55;
-    } else {
-      if (f.chainStage > 1) emit(s, { tick: s.tick, type: 'chainBreak', fighter: f.id });
-      f.chainStage = 1;
-      f.chainWindow = 0;
-    }
+  if (f.id !== 'guan' || id === null || !id.startsWith('slash')) return;
+  if (f.hitConnected) {
+    f.chainStage = Math.min(4, f.chainStage + 1);
+    if (id === 'slash4') f.chainStage = 1;
+    f.chainWindow = 55;
+  } else {
+    if (f.chainStage > 1) emit(s, { tick: s.tick, type: 'chainBreak', fighter: f.id });
+    f.chainStage = 1;
+    f.chainWindow = 0;
   }
+}
+
+function endMove(s: SimState, f: Fighter): void {
+  settleChain(s, f);
   f.moveId = null;
   f.moveT = 0;
   if (f.state === 'move') f.state = 'free';
@@ -320,6 +334,7 @@ function applyHit(s: SimState, hit: PendingHit): void {
     return;
   }
   if (!armored && defender.state !== 'grabbed' && defender.state !== 'thrown') {
+    settleChain(s, defender); // an interrupted unconfirmed slash breaks the chain
     defender.moveId = null;
     if (def.knockdown || defender.y > 0) {
       defender.state = 'down';
@@ -383,14 +398,6 @@ function guanControl(s: SimState, input: InputFrame): void {
   const kPressed = input.k && !prev.k;
   const leftTap = input.left && !prev.left;
   const rightTap = input.right && !prev.right;
-  if (leftTap) {
-    if (s.tick - f.lastTapLeft <= 16 && f.state === 'free' && f.y <= 0) { f.facing = -1; startMove(s, f, 'dash'); }
-    f.lastTapLeft = s.tick;
-  }
-  if (rightTap) {
-    if (s.tick - f.lastTapRight <= 16 && f.state === 'free' && f.y <= 0) { f.facing = 1; startMove(s, f, 'dash'); }
-    f.lastTapRight = s.tick;
-  }
 
   // Jump physics (independent of moves).
   if (f.y > 0 || f.vy !== 0) {
@@ -404,12 +411,24 @@ function guanControl(s: SimState, input: InputFrame): void {
     }
   }
 
-  // J+K has priority over individual inputs (§3).
+  // J+K has priority over EVERY individual input (§3) — including a
+  // double-tap that lands on the same tick and J-during-dash (shoulder).
+  // It must therefore be evaluated before tap/dash handling, and it may
+  // cancel an in-progress dash.
   const burstPressed = (input.j && input.k) && (jPressed || kPressed);
-  if (burstPressed && f.state === 'free' && f.y <= 0) {
+  if (burstPressed && f.y <= 0 && (f.state === 'free' || (f.state === 'move' && f.moveId === 'dash'))) {
     startMove(s, f, 'burst');
     f.prevInput = { ...input };
     return;
+  }
+
+  if (leftTap) {
+    if (s.tick - f.lastTapLeft <= 16 && f.state === 'free' && f.y <= 0) { f.facing = -1; startMove(s, f, 'dash'); }
+    f.lastTapLeft = s.tick;
+  }
+  if (rightTap) {
+    if (s.tick - f.lastTapRight <= 16 && f.state === 'free' && f.y <= 0) { f.facing = 1; startMove(s, f, 'dash'); }
+    f.lastTapRight = s.tick;
   }
 
   if (f.state === 'move' && f.moveId === 'dash' && jPressed) {

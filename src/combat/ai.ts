@@ -28,6 +28,12 @@ export interface AiMemory {
   /** ticks since the boss last took a hit (pressure detection for the spin) */
   sinceHit: number;
   hitsTakenRecent: number;
+  /** approach plan chosen when the decision cooldown expires at long range:
+   *  'rush' fires the Rolling Rush as soon as its band is entered during the
+   *  approach; 'close' walks into swing/grab range instead. Without a plan,
+   *  the rush band (150–360) is never evaluated because approach returns
+   *  first (G2 reviewer catch). */
+  plan: 'rush' | 'close' | null;
 }
 
 export interface AiIntent {
@@ -37,7 +43,7 @@ export interface AiIntent {
 }
 
 export function createAiMemory(): AiMemory {
-  return { cooldown: 45, lastMoves: [], guardCooldown: 0, spinCooldown: 0, sinceHit: 9999, hitsTakenRecent: 0 };
+  return { cooldown: 45, lastMoves: [], guardCooldown: 0, spinCooldown: 0, sinceHit: 9999, hitsTakenRecent: 0, plan: null };
 }
 
 export function phaseOf(hp: number, maxHp: number): 1 | 2 | 3 {
@@ -106,6 +112,19 @@ export function decide(mem: AiMemory, self: FighterView, foe: FighterView, rng: 
   const wantGrab = phase >= 2 && foeVulnerableGrounded && !wouldBeThird(mem, 'grab');
   const stopAt = wantGrab ? 52 : 118;
 
+  // Long-range plan: chosen once when the cooldown has expired outside swing
+  // range, executed during the approach, cleared when any move starts.
+  if (mem.cooldown <= 0 && adx > 190) {
+    if (mem.plan === null) {
+      mem.plan = !wouldBeThird(mem, 'rush') && rng() < 0.45 ? 'rush' : 'close';
+    }
+    if (mem.plan === 'rush' && adx <= 360 && adz <= 60) {
+      mem.plan = null;
+      mem.cooldown = phase === 3 ? 34 + Math.floor(rng() * 26) : 55 + Math.floor(rng() * 45);
+      return { moveX: 0, moveZ: 0, act: 'rush' };
+    }
+  }
+
   if (mem.cooldown > 0 || adx > stopAt + 8 || adz > 14) {
     // Move: align depth first when far in depth, else close horizontally.
     // One approach tick turns (movement sets facing in the sim).
@@ -141,6 +160,7 @@ export function decide(mem: AiMemory, self: FighterView, foe: FighterView, rng: 
       break;
     }
   }
+  mem.plan = null;
   if (chosen === 'guard') mem.guardCooldown = 150;
   if (chosen === 'spin') mem.spinCooldown = 420;
   // Phase 3 shortens idle gaps (§4).
