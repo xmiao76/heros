@@ -56,6 +56,21 @@ await snap(page, '01-ready.png');
 
 await page.keyboard.press('Enter');
 await page.waitForTimeout(200);
+// Dense action-state/frame trace inside the page: sampled every ~50 ms
+// (every 3 sim ticks) with each sprite's *displayed* atlas frame, so
+// transitions can be audited without relying on screenshot timing.
+await page.evaluate(() => {
+  window.__trace = [];
+  window.__traceTimer = window.setInterval(() => {
+    const scene = window.__duel.scene;
+    const s = scene.sim;
+    window.__trace.push({
+      tick: s.tick,
+      guan: { x: Math.round(s.guan.x), z: Math.round(s.guan.z), hp: s.guan.hp, state: s.guan.state, move: s.guan.moveId, moveT: s.guan.moveT, facing: s.guan.facing, frame: scene.guanSprite.frame.name, flip: scene.guanSprite.flipX },
+      lu: { x: Math.round(s.lu.x), z: Math.round(s.lu.z), hp: s.lu.hp, state: s.lu.state, move: s.lu.moveId, moveT: s.lu.moveT, facing: s.lu.facing, frame: scene.luSprite.frame.name, flip: scene.luSprite.flipX },
+    });
+  }, 50);
+});
 await page.evaluate(() => {
   const ai = window.__duel.scene.sim.ai;
   ai.cooldown = 1e9; ai.guardCooldown = 1e9; ai.spinCooldown = 1e9;
@@ -107,8 +122,42 @@ const endState = await snap(page, '08-exchange-end.png');
 log.leftSlashFacing = leftSlash.guan.facing;
 log.leftSlashLanded = endState.lu.hp < luHpBefore2;
 
+// Mirrored exchange: Guan Yu is now on Lü Bu's right. Force the rush again —
+// it must lock and travel RIGHTWARD — sidestep in depth, and follow Lü Bu
+// through rush recovery back to free.
+await until(page, () => window.__duel.scene.sim.lu.state === 'free' && window.__duel.scene.sim.guan.state === 'free', 'both free before mirrored rush');
+const guanHpBeforeMirror = (await state(page)).guan.hp;
+const mirror = await page.evaluate(() => {
+  const s = window.__duel.scene.sim;
+  const before = { guanX: Math.round(s.guan.x), luX: Math.round(s.lu.x) };
+  window.__duel.forceLu('rushWarn');
+  return { ...before, lockedVx: Number(s.lu.lockedVx.toFixed(3)), lockedFacing: s.lu.lockedFacing };
+});
+log.mirrorSetup = mirror;
+await page.keyboard.down('s'); // sidestep the instant the warning begins
+await page.waitForTimeout(180);
+await snap(page, '09-mirror-rush-warning.png');
+await snap(page, '10-mirror-rush-sidestep.png');
+await page.keyboard.up('s');
+await until(page, () => {
+  const s = window.__duel.scene.sim;
+  return s.lu.state === 'free' && s.tick > 0; // rush + recovery fully finished
+}, 'mirrored rush through recovery');
+await page.waitForTimeout(300);
+const mirrorEnd = await snap(page, '11-mirror-rush-recovered.png');
+log.mirrorRushEvaded = mirrorEnd.guan.hp === guanHpBeforeMirror;
+log.mirrorRushTravelledRight = mirrorEnd.lu.x > mirror.luX;
+
+const trace = await page.evaluate(() => {
+  window.clearInterval(window.__traceTimer);
+  return window.__trace;
+});
+fs.writeFileSync(path.join(outDir, 'g1-trace.json'), JSON.stringify(trace));
+log.traceSamples = trace.length;
+log.traceFile = 'g1-trace.json (50 ms samples: sim state + displayed atlas frame per fighter)';
+
 await context.close(); // flushes the exchange video (.webm in outDir)
 log.video = fs.readdirSync(outDir).filter((f) => f.endsWith('.webm'));
 fs.writeFileSync(path.join(outDir, 'g1-capture-log.json'), JSON.stringify(log, null, 1));
-console.log(JSON.stringify({ slashLanded: log.slashLanded, rushEvaded: log.rushEvaded, leftSlashFacing: log.leftSlashFacing, leftSlashLanded: log.leftSlashLanded, consoleErrors: log.console.length, pageErrors: log.pageErrors.length, video: log.video }));
+console.log(JSON.stringify({ slashLanded: log.slashLanded, rushEvaded: log.rushEvaded, leftSlashFacing: log.leftSlashFacing, leftSlashLanded: log.leftSlashLanded, mirrorRushEvaded: log.mirrorRushEvaded, mirrorRushTravelledRight: log.mirrorRushTravelledRight, traceSamples: log.traceSamples, consoleErrors: log.console.length, pageErrors: log.pageErrors.length, video: log.video }));
 await browser.close();
