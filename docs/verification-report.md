@@ -102,8 +102,25 @@ G2 first verdict: REWORK (`0bf32ab`). Fixes, each with regression evidence:
 - Browser capture additionally exercises arrow-key movement in depth and
   the paused-R path. 28 unit tests pass; all capture checks true.
 
-Damage timings still pending G4 (no final animation yet, so no contact-frame
-claim is made for them): slash stages 2–4 (distinct clips), shoulder,
-jump-kick, Burst spin, Broad Swing, Rolling Rush body contact, Grab/Throw,
-Spinning Breakaway. Their sim windows/damage exist and are unit-tested;
-G4 must trace each against its final frames.
+Second retest item (same reviewer, later message): the landed-rush unit
+test repeated the collision condition it tested, so independent *visual*
+contact evidence was supplied with a new debug manual stepper
+(`DuelScene` `setManual`/`step`, debug builds only): the built game is
+advanced one tick at a time through a landing rush, screenshotting exact
+ticks. In `docs/screenshots/g2/rush-contact/contact-montage.png`
+(ticks 33–38 labelled with gap/HP/moveT/atlas frame), the halberd crescent
+reaches Guan Yu's weapon at tick 35 and his torso position at tick 36 —
+the same tick the sim emits the rush hit (HP 120→110, knockdown rendered).
+Reading the montage measurements back into the sim also corrected the rush
+reach (80 → 175, halberd-forward geometry) so damage coincides with the
+body-contact tick rather than body-overlap distance. Machine record:
+`rush-contact-log.json` + full per-tick `rush-contact-trace.json`;
+capture: `scripts/capture-rush-contact.mjs`.
+
+Damage timings still pending G4 (their final animations do not exist yet,
+so no contact-frame claim is made for them): slash stages 2–4 (distinct
+clips), shoulder, jump-kick, Burst spin, Broad Swing, Guard, Grab/Throw,
+Spinning Breakaway, hurt/knockdown/getup sets. Traced already: slash1
+(atlas contact frame) and the Rolling Rush (above). The pending sim
+windows/damage exist and are unit-tested; G4 must trace each against its
+final frames, reusing the manual-stepper method.

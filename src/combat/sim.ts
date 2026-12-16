@@ -61,7 +61,12 @@ export const MOVES: Record<string, MoveDef> = {
   swing: { duration: 46, activeStart: 25, activeEnd: 30, damage: 11, reachMin: 25, reachMax: 185, dzTolerance: 26, maxTargetY: 65, push: 12, warn: true, travelSpeed: 0.8, travelStart: 22, travelEnd: 30 },
   guard: { duration: 32, activeStart: 99, activeEnd: 98, damage: 0, reachMin: 0, reachMax: 0, dzTolerance: 0, maxTargetY: 0, push: 0, warn: true },
   rushWarn: { duration: 20, activeStart: 99, activeEnd: 98, damage: 0, reachMin: 0, reachMax: 0, dzTolerance: 0, maxTargetY: 0, push: 0, warn: true },
-  rush: { duration: 30, activeStart: 0, activeEnd: 29, damage: 10, reachMin: 0, reachMax: 80, dzTolerance: 26, maxTargetY: 50, push: 16, knockdown: true },
+  // reachMax reflects the halberd held forward in the rush frames. Measured
+  // from tick-stepped screenshots (docs/screenshots/g2/rush-contact/):
+  // the crescent blade reaches the target's torso when the centre gap
+  // closes to ~172 (one tick of travel before the previous 165 threshold),
+  // so 175 makes damage land on the body-contact tick itself.
+  rush: { duration: 30, activeStart: 0, activeEnd: 29, damage: 10, reachMin: 0, reachMax: 175, dzTolerance: 26, maxTargetY: 50, push: 16, knockdown: true },
   rushRecover: { duration: 24, activeStart: 99, activeEnd: 98, damage: 0, reachMin: 0, reachMax: 0, dzTolerance: 0, maxTargetY: 0, push: 0 },
   grab: { duration: 20, activeStart: 13, activeEnd: 17, damage: 0, reachMin: 0, reachMax: 72, dzTolerance: 18, maxTargetY: 0, push: 0, warn: true },
   grabHold: { duration: 30, activeStart: 99, activeEnd: 98, damage: 0, reachMin: 0, reachMax: 0, dzTolerance: 0, maxTargetY: 0, push: 0 },

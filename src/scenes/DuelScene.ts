@@ -119,6 +119,17 @@ export class DuelScene extends Phaser.Scene {
         scene: this,
         start: () => this.onEnter(),
         forceLu: (move: string) => startMove(this.sim, this.sim.lu, move),
+        setManual: (on: boolean) => { this.manualStep = on; },
+        step: (input: Partial<InputFrame> = {}) => {
+          this.stepOnce({ ...NO_INPUT, ...input });
+          this.render();
+          return {
+            tick: this.sim.tick,
+            events: this.sim.events.map((e) => ({ type: e.type, move: e.move, damage: e.damage })),
+            guan: { x: Math.round(this.sim.guan.x), z: Math.round(this.sim.guan.z), hp: this.sim.guan.hp, state: this.sim.guan.state, frame: this.guanSprite.frame.name },
+            lu: { x: Math.round(this.sim.lu.x), z: Math.round(this.sim.lu.z), hp: this.sim.lu.hp, state: this.sim.lu.state, move: this.sim.lu.moveId, moveT: this.sim.lu.moveT, frame: this.luSprite.frame.name },
+          };
+        },
         setLuHp: (hp: number) => { this.sim.lu.hp = hp; },
         setGuanHp: (hp: number) => { this.sim.guan.hp = hp; },
       };
@@ -215,27 +226,34 @@ export class DuelScene extends Phaser.Scene {
     return out;
   }
 
+  /** Debug-only manual stepping (contact-timing audits): when enabled,
+   *  update() renders but never advances the sim; the debug hook steps it
+   *  one tick at a time so screenshots can be taken at exact ticks. */
+  private manualStep = false;
+
+  private stepOnce(input: InputFrame): void {
+    const before = new Map([
+      ['guan', { x: this.sim.guan.x, z: this.sim.guan.z }],
+      ['lu', { x: this.sim.lu.x, z: this.sim.lu.z }],
+    ]);
+    stepSim(this.sim, input);
+    this.prevPositions = before;
+    for (const ev of this.sim.events) this.audio.handle(ev);
+    this.checkWhoosh();
+    if (this.sim.phase !== this.lastPhase) {
+      this.lastPhase = this.sim.phase;
+      this.audio.setPhase(this.sim.phase);
+    }
+    if (this.sim.outcome !== 'fighting') this.finishDuel();
+  }
+
   update(_time: number, deltaMs: number): void {
-    if (this.mode === 'fighting') {
+    if (this.mode === 'fighting' && !this.manualStep) {
       let steps = this.driver.ticksDue(deltaMs);
       while (steps > 0) {
         steps -= 1;
-        const before = new Map([
-          ['guan', { x: this.sim.guan.x, z: this.sim.guan.z }],
-          ['lu', { x: this.sim.lu.x, z: this.sim.lu.z }],
-        ]);
-        stepSim(this.sim, this.readInput());
-        this.prevPositions = before;
-        for (const ev of this.sim.events) this.audio.handle(ev);
-        this.checkWhoosh();
-        if (this.sim.phase !== this.lastPhase) {
-          this.lastPhase = this.sim.phase;
-          this.audio.setPhase(this.sim.phase);
-        }
-        if (this.sim.outcome !== 'fighting') {
-          this.finishDuel();
-          break;
-        }
+        this.stepOnce(this.readInput());
+        if (this.mode !== 'fighting') break;
       }
     }
     this.render();
