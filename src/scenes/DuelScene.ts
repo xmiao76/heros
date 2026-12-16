@@ -30,7 +30,9 @@ export class DuelScene extends Phaser.Scene {
   private guanShadow!: Phaser.GameObjects.Ellipse;
   private luShadow!: Phaser.GameObjects.Ellipse;
   private hud!: Phaser.GameObjects.Graphics;
-  private hudText!: Phaser.GameObjects.Text;
+  private guanHudText!: Phaser.GameObjects.Text;
+  private timerText!: Phaser.GameObjects.Text;
+  private luHudText!: Phaser.GameObjects.Text;
   private comboText!: Phaser.GameObjects.Text;
   private centerText!: Phaser.GameObjects.Text;
   private subText!: Phaser.GameObjects.Text;
@@ -71,7 +73,9 @@ export class DuelScene extends Phaser.Scene {
 
     this.hud = this.add.graphics().setDepth(1000);
     const font = { fontFamily: 'Georgia, serif', color: '#f3e9d2' };
-    this.hudText = this.add.text(16, 10, '', { ...font, fontSize: '17px' }).setDepth(1001);
+    this.guanHudText = this.add.text(16, 12, '', { ...font, fontSize: '18px' }).setDepth(1001);
+    this.timerText = this.add.text(VIEW_W / 2, 12, '', { ...font, fontSize: '18px' }).setOrigin(0.5, 0).setDepth(1001);
+    this.luHudText = this.add.text(VIEW_W - 16, 12, '', { ...font, fontSize: '18px' }).setOrigin(1, 0).setDepth(1001);
     this.comboText = this.add.text(VIEW_W / 2, 64, '', { ...font, fontSize: '26px', color: '#ffd98a' })
       .setOrigin(0.5, 0).setDepth(1001);
     this.centerText = this.add.text(VIEW_W / 2, 250, '', { ...font, fontSize: '44px' })
@@ -142,6 +146,9 @@ export class DuelScene extends Phaser.Scene {
 
   private restart(): void {
     this.sim = createSim(this.seed);
+    // No held-input leak into the retry: keys physically held at this moment
+    // become the new sim's baseline, so they cannot register as fresh presses.
+    this.sim.guan.prevInput = this.readInputRaw();
     this.startedAtTick = 0;
     this.lastPhase = 1;
     this.whooshedFor.clear();
@@ -173,6 +180,18 @@ export class DuelScene extends Phaser.Scene {
       this.subText.setText('');
       this.audio.startMusic(this.sim.phase);
     }
+  }
+
+  private readInputRaw(): InputFrame {
+    const k = this.keys;
+    return {
+      left: k.left!.isDown || k.left2!.isDown,
+      right: k.right!.isDown || k.right2!.isDown,
+      up: k.up!.isDown || k.up2!.isDown,
+      down: k.down!.isDown || k.down2!.isDown,
+      j: k.j!.isDown,
+      k: k.k!.isDown,
+    };
   }
 
   private readInput(): InputFrame {
@@ -293,10 +312,9 @@ export class DuelScene extends Phaser.Scene {
 
     const elapsed = ((this.sim.tick - this.startedAtTick) / 60).toFixed(1);
     const phaseLabel = ['Phase I', 'Phase II', 'Phase III'][this.sim.phase - 1];
-    this.hudText.setText(
-      `GUAN YU ${this.sim.guan.hp}        ${elapsed}s        LÜ BU ${this.sim.lu.hp} · ${phaseLabel}` +
-      (this.records.muted ? '   [muted]' : ''),
-    );
+    this.guanHudText.setText(`GUAN YU  ${this.sim.guan.hp}`);
+    this.timerText.setText(`${elapsed}s${this.records.muted ? '  [muted]' : ''}`);
+    this.luHudText.setText(`LÜ BU  ${this.sim.lu.hp} · ${phaseLabel}`);
     this.comboText.setText(this.sim.combo >= 1 ? `${this.sim.combo} HIT${this.sim.combo > 1 ? 'S' : ''}` : '');
   }
 }
