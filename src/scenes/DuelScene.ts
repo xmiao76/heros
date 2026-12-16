@@ -1,0 +1,302 @@
+import Phaser from 'phaser';
+import {
+  ARENA, createSim, stepSim, startMove, NO_INPUT,
+  type Fighter, type InputFrame, type SimState,
+} from '../combat/sim';
+import { chooseFrame, type AnimData } from './animation';
+import { GameAudio } from '../audio';
+import { loadRecords, saveRecords, type Records } from '../storage';
+import animDataJson from '../anim-data.json';
+
+const VIEW_W = 1280;
+const VIEW_H = 720;
+const animData = animDataJson as unknown as AnimData;
+
+type Mode = 'ready' | 'fighting' | 'paused' | 'over';
+
+function groundY(z: number): number {
+  return 468 + z * 1.05;
+}
+function depthScale(z: number): number {
+  return 0.9 + (z / ARENA.maxZ) * 0.18;
+}
+
+export class DuelScene extends Phaser.Scene {
+  private sim: SimState;
+  private mode: Mode = 'ready';
+  private accumulator = 0;
+  private guanSprite!: Phaser.GameObjects.Image;
+  private luSprite!: Phaser.GameObjects.Image;
+  private guanShadow!: Phaser.GameObjects.Ellipse;
+  private luShadow!: Phaser.GameObjects.Ellipse;
+  private hud!: Phaser.GameObjects.Graphics;
+  private hudText!: Phaser.GameObjects.Text;
+  private comboText!: Phaser.GameObjects.Text;
+  private centerText!: Phaser.GameObjects.Text;
+  private subText!: Phaser.GameObjects.Text;
+  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
+  private audio: GameAudio;
+  private records: Records;
+  private prevPositions = new Map<string, { x: number; z: number }>();
+  private startedAtTick = 0;
+  private lastPhase: 1 | 2 | 3 = 1;
+  private whooshedFor = new Set<string>();
+  private readonly seed: number;
+  private readonly debug: boolean;
+
+  constructor() {
+    super('duel');
+    const params = new URLSearchParams(window.location.search);
+    this.seed = Number(params.get('seed') ?? '20261216') >>> 0;
+    this.debug = params.has('debug') || params.has('seed');
+    this.sim = createSim(this.seed);
+    this.records = loadRecords();
+    this.audio = new GameAudio(this.records.muted);
+  }
+
+  preload(): void {
+    this.load.image('clearing', 'assets/clearing.webp');
+    this.load.atlas('guan', 'assets/guan.webp', 'assets/guan.json');
+    this.load.atlas('lu', 'assets/lu.webp', 'assets/lu.json');
+  }
+
+  create(): void {
+    const bg = this.add.image(VIEW_W / 2, VIEW_H / 2, 'clearing');
+    bg.setDisplaySize(VIEW_W, VIEW_H);
+
+    this.guanShadow = this.add.ellipse(0, 0, 110, 22, 0x000000, 0.32);
+    this.luShadow = this.add.ellipse(0, 0, 120, 24, 0x000000, 0.32);
+    this.guanSprite = this.add.image(0, 0, 'guan', 'guan/idle/0');
+    this.luSprite = this.add.image(0, 0, 'lu', 'lu/idle/0');
+
+    this.hud = this.add.graphics().setDepth(1000);
+    const font = { fontFamily: 'Georgia, serif', color: '#f3e9d2' };
+    this.hudText = this.add.text(16, 10, '', { ...font, fontSize: '17px' }).setDepth(1001);
+    this.comboText = this.add.text(VIEW_W / 2, 64, '', { ...font, fontSize: '26px', color: '#ffd98a' })
+      .setOrigin(0.5, 0).setDepth(1001);
+    this.centerText = this.add.text(VIEW_W / 2, 250, '', { ...font, fontSize: '44px' })
+      .setOrigin(0.5).setDepth(1002).setShadow(2, 2, '#000', 4);
+    this.subText = this.add.text(VIEW_W / 2, 310, '', { ...font, fontSize: '19px', align: 'center', lineSpacing: 8 })
+      .setOrigin(0.5, 0).setDepth(1002).setShadow(1, 1, '#000', 3);
+
+    const kb = this.input.keyboard!;
+    const K = Phaser.Input.Keyboard.KeyCodes;
+    this.keys = {
+      left: kb.addKey(K.A), left2: kb.addKey(K.LEFT),
+      right: kb.addKey(K.D), right2: kb.addKey(K.RIGHT),
+      up: kb.addKey(K.W), up2: kb.addKey(K.UP),
+      down: kb.addKey(K.S), down2: kb.addKey(K.DOWN),
+      j: kb.addKey(K.J), k: kb.addKey(K.K),
+      enter: kb.addKey(K.ENTER), p: kb.addKey(K.P), esc: kb.addKey(K.ESC),
+      m: kb.addKey(K.M), r: kb.addKey(K.R),
+    };
+    kb.on('keydown-M', () => {
+      this.records.muted = !this.records.muted;
+      this.audio.setMuted(this.records.muted);
+      saveRecords(this.records);
+    });
+    kb.on('keydown-ENTER', () => this.onEnter());
+    kb.on('keydown-P', () => this.togglePause());
+    kb.on('keydown-ESC', () => this.togglePause());
+    kb.on('keydown-R', () => { if (this.mode === 'paused') this.restart(); });
+
+    // Focus loss: pause, clear held inputs, require an explicit resume (§3).
+    this.game.events.on(Phaser.Core.Events.BLUR, () => {
+      if (this.mode === 'fighting') this.setPaused(true);
+      this.input.keyboard?.resetKeys();
+    });
+
+    if (this.debug) {
+      (window as unknown as { __duel: unknown }).__duel = {
+        get sim() { return (this as { scene: DuelScene }).scene.sim; },
+        scene: this,
+        start: () => this.onEnter(),
+        forceLu: (move: string) => startMove(this.sim, this.sim.lu, move),
+        setLuHp: (hp: number) => { this.sim.lu.hp = hp; },
+        setGuanHp: (hp: number) => { this.sim.guan.hp = hp; },
+      };
+    }
+    this.showReady();
+    this.render();
+  }
+
+  private showReady(): void {
+    this.mode = 'ready';
+    this.centerText.setText('Duel on Huarong Road');
+    this.subText.setText(
+      'Guan Yu vs Lü Bu\n' +
+      'Move WASD / arrows · Attack J (×4 chain) · Jump K, then J kick\n' +
+      'Double-tap to dash, J to shoulder-rush · J+K Dragon Burst · P pause · M mute\n\n' +
+      'Press Enter to fight',
+    );
+  }
+
+  private onEnter(): void {
+    this.audio.ensure();
+    if (this.mode === 'ready' || this.mode === 'over') {
+      this.restart();
+    } else if (this.mode === 'paused') {
+      this.setPaused(false);
+    }
+  }
+
+  private restart(): void {
+    this.sim = createSim(this.seed);
+    this.startedAtTick = 0;
+    this.lastPhase = 1;
+    this.whooshedFor.clear();
+    this.mode = 'fighting';
+    this.centerText.setText('');
+    this.subText.setText('');
+    this.audio.ensure();
+    this.audio.startMusic(1);
+    this.render();
+  }
+
+  private togglePause(): void {
+    if (this.mode === 'fighting') this.setPaused(true);
+    else if (this.mode === 'paused') this.setPaused(false);
+  }
+
+  private setPaused(paused: boolean): void {
+    if (paused && this.mode === 'fighting') {
+      this.mode = 'paused';
+      this.audio.stopMusic();
+      this.centerText.setText('Paused');
+      this.subText.setText(
+        'Move WASD / arrows · J attack · K jump · J+K Dragon Burst\n' +
+        'Enter / P / Esc — resume      R — restart',
+      );
+    } else if (!paused && this.mode === 'paused') {
+      this.mode = 'fighting';
+      this.centerText.setText('');
+      this.subText.setText('');
+      this.audio.startMusic(this.sim.phase);
+    }
+  }
+
+  private readInput(): InputFrame {
+    if (this.mode !== 'fighting') return { ...NO_INPUT };
+    const k = this.keys;
+    return {
+      left: k.left!.isDown || k.left2!.isDown,
+      right: k.right!.isDown || k.right2!.isDown,
+      up: k.up!.isDown || k.up2!.isDown,
+      down: k.down!.isDown || k.down2!.isDown,
+      j: k.j!.isDown,
+      k: k.k!.isDown,
+    };
+  }
+
+  update(_time: number, deltaMs: number): void {
+    if (this.mode === 'fighting') {
+      this.accumulator += Math.min(deltaMs, 100);
+      const stepMs = 1000 / 60;
+      while (this.accumulator >= stepMs) {
+        this.accumulator -= stepMs;
+        const before = new Map([
+          ['guan', { x: this.sim.guan.x, z: this.sim.guan.z }],
+          ['lu', { x: this.sim.lu.x, z: this.sim.lu.z }],
+        ]);
+        stepSim(this.sim, this.readInput());
+        this.prevPositions = before;
+        for (const ev of this.sim.events) this.audio.handle(ev);
+        this.checkWhoosh();
+        if (this.sim.phase !== this.lastPhase) {
+          this.lastPhase = this.sim.phase;
+          this.audio.setPhase(this.sim.phase);
+        }
+        if (this.sim.outcome !== 'fighting') {
+          this.finishDuel();
+          break;
+        }
+      }
+    }
+    this.render();
+  }
+
+  /** Whoosh when an attack's active window opens (once per move instance). */
+  private checkWhoosh(): void {
+    for (const f of [this.sim.guan, this.sim.lu]) {
+      if (f.state === 'move' && f.moveId) {
+        const key = `${f.id}:${f.moveId}:${this.sim.tick - f.moveT}`;
+        const heavy = f.moveId === 'swing' || f.moveId === 'burst' || f.moveId === 'spin' || f.moveId === 'slash4';
+        if (f.moveT >= 8 && !f.hasHit && !this.whooshedFor.has(key) && f.moveId !== 'guard' && f.moveId !== 'dash' && !f.moveId.startsWith('grab') && !f.moveId.startsWith('rush')) {
+          this.whooshedFor.add(key);
+          this.audio.whoosh(heavy);
+        }
+      }
+    }
+    if (this.whooshedFor.size > 64) this.whooshedFor.clear();
+  }
+
+  private finishDuel(): void {
+    this.mode = 'over';
+    this.audio.stopMusic();
+    const elapsed = ((this.sim.tick - this.startedAtTick) / 60).toFixed(1);
+    const { outcome, bestCombo } = this.sim;
+    if (outcome === 'guanWin') {
+      const ms = Math.round(((this.sim.tick - this.startedAtTick) / 60) * 1000);
+      if (this.records.fastestWinMs === null || ms < this.records.fastestWinMs) this.records.fastestWinMs = ms;
+    }
+    this.records.longestCombo = Math.max(this.records.longestCombo, bestCombo);
+    saveRecords(this.records);
+    const title = outcome === 'guanWin' ? 'Victory' : outcome === 'draw' ? 'Draw' : 'Defeat';
+    this.centerText.setText(title);
+    this.subText.setText(
+      `Time ${elapsed}s · Best combo ${bestCombo}\n` +
+      (this.records.fastestWinMs !== null ? `Fastest victory ${(this.records.fastestWinMs / 1000).toFixed(1)}s · ` : '') +
+      `Longest combo ${this.records.longestCombo}\n\nEnter to retry`,
+    );
+  }
+
+  private placeFighter(sprite: Phaser.GameObjects.Image, shadow: Phaser.GameObjects.Ellipse, f: Fighter): void {
+    const prev = this.prevPositions.get(f.id);
+    const moving = prev ? Math.abs(f.x - prev.x) + Math.abs(f.z - prev.z) > 0.01 : false;
+    const chosen = chooseFrame(animData, f, moving);
+    if (sprite.frame.name !== chosen.frame) sprite.setFrame(chosen.frame);
+    sprite.setFlipX(chosen.flip);
+    const sy = groundY(f.z);
+    const scale = (f.id === 'guan' ? 0.6 : 0.635) * depthScale(f.z);
+    sprite.setScale(scale);
+    sprite.setPosition(f.x, sy - f.y);
+    sprite.setDepth(100 + sy);
+    const lying = f.state === 'down' || f.state === 'dead';
+    sprite.setAngle(lying ? (f.facing === 1 ? -82 : 82) : 0);
+    shadow.setPosition(f.x, sy + 4);
+    shadow.setScale(depthScale(f.z) * (1 - Math.min(f.y, 120) / 300));
+    shadow.setAlpha(0.32 - Math.min(f.y, 120) / 600);
+    shadow.setDepth(99 + sy);
+    // Wake-up protection reads as a faint brightening, damage flash on hurt.
+    if (f.state === 'hurt') sprite.setTint(0xffc9b8);
+    else if (f.wakeProtect > 0 && f.state !== 'down') sprite.setTint(0xfff2cf);
+    else sprite.clearTint();
+  }
+
+  private render(): void {
+    this.placeFighter(this.guanSprite, this.guanShadow, this.sim.guan);
+    this.placeFighter(this.luSprite, this.luShadow, this.sim.lu);
+
+    const g = this.hud;
+    g.clear();
+    const bar = (x: number, w: number, frac: number, color: number, flip: boolean) => {
+      g.fillStyle(0x1a140d, 0.85).fillRect(x - 2, 40, w + 4, 16);
+      g.fillStyle(0x5a2d20, 1).fillRect(x, 42, w, 12);
+      const fw = Math.max(0, Math.min(w, w * frac));
+      g.fillStyle(color, 1).fillRect(flip ? x + w - fw : x, 42, fw, 12);
+    };
+    bar(16, 430, this.sim.guan.hp / this.sim.guan.maxHp, 0x4da35a, false);
+    bar(834, 430, this.sim.lu.hp / this.sim.lu.maxHp, 0xc0392b, true);
+    // Phase thresholds on Lü Bu's bar (§1): 60% and 30% from the right (depletes leftward flip).
+    g.fillStyle(0xf3e9d2, 0.95);
+    for (const t of [0.6, 0.3]) g.fillRect(834 + 430 * t - 1, 39, 2, 18);
+
+    const elapsed = ((this.sim.tick - this.startedAtTick) / 60).toFixed(1);
+    const phaseLabel = ['Phase I', 'Phase II', 'Phase III'][this.sim.phase - 1];
+    this.hudText.setText(
+      `GUAN YU ${this.sim.guan.hp}        ${elapsed}s        LÜ BU ${this.sim.lu.hp} · ${phaseLabel}` +
+      (this.records.muted ? '   [muted]' : ''),
+    );
+    this.comboText.setText(this.sim.combo >= 1 ? `${this.sim.combo} HIT${this.sim.combo > 1 ? 'S' : ''}` : '');
+  }
+}

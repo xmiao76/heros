@@ -1,0 +1,225 @@
+{
+ "base": "http://127.0.0.1:4173",
+ "staging": "AI decision cooldowns frozen via debug hook; rush forced via debug hook; Guan Yu = real keyboard",
+ "steps": [
+  {
+   "shot": "01-ready.png",
+   "tick": 0,
+   "guan": {
+    "x": 390,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 890,
+    "z": 75,
+    "hp": 300,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "02-guan-walk-approach.png",
+   "tick": 44,
+   "guan": {
+    "x": 508,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 795,
+    "z": 75,
+    "hp": 300,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "strip-slash-contact.png",
+   "tick": 158,
+   "guan": {
+    "x": 614,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 730,
+    "z": 75,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "03-after-strike.png",
+   "tick": 217,
+   "guan": {
+    "x": 614,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 730,
+    "z": 75,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "04-lu-rush-warning.png",
+   "tick": 310,
+   "guan": {
+    "x": 614,
+    "z": 150,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 439,
+    "z": 93,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "05-rush-sidestep.png",
+   "tick": 366,
+   "guan": {
+    "x": 614,
+    "z": 150,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 497,
+    "z": 141,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "06-rush-passed.png",
+   "tick": 424,
+   "guan": {
+    "x": 614,
+    "z": 150,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 497,
+    "z": 141,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "(repositioned via debug hook for left-facing exchange)",
+   "tick": 429,
+   "guan": {
+    "x": 1000,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 706,
+    "z": 75,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "07-slash-facing-left.png",
+   "tick": 568,
+   "guan": {
+    "x": 881,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "lu": {
+    "x": 776,
+    "z": 75,
+    "hp": 290,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "08-exchange-end.png",
+   "tick": 649,
+   "guan": {
+    "x": 881,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "lu": {
+    "x": 776,
+    "z": 75,
+    "hp": 290,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  }
+ ],
+ "console": [],
+ "pageErrors": [],
+ "slashLanded": true,
+ "rushEvaded": true,
+ "leftSlashFacing": -1,
+ "leftSlashLanded": true,
+ "video": [
+  "page@bd8e69d8d10ddc4cb7d97a2b1d161bb1.webm"
+ ]
+}

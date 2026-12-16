@@ -5,3 +5,6 @@ playwright-report/
 __pycache__/
 *.log
 debug-*.mjs
+# Regenerable from production/clips/*.mp4 with the documented pipeline
+# (production/README.md); contact sheets are archived in production/sheets/.
+production/frames-video/

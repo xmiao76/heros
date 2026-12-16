@@ -1,0 +1,143 @@
+{
+ "guan": {
+  "idle": {
+   "frames": [
+    "guan/idle/0",
+    "guan/idle/1"
+   ],
+   "ticksPerFrame": 30,
+   "loop": true,
+   "source": "production/clips/guan-slash2.mp4 frames [36, 37]"
+  },
+  "walk": {
+   "frames": [
+    "guan/walk/0",
+    "guan/walk/1",
+    "guan/walk/2",
+    "guan/walk/3",
+    "guan/walk/4",
+    "guan/walk/5",
+    "guan/walk/6",
+    "guan/walk/7",
+    "guan/walk/8",
+    "guan/walk/9",
+    "guan/walk/10",
+    "guan/walk/11"
+   ],
+   "ticksPerFrame": 5,
+   "loop": true,
+   "source": "production/clips/guan-walk.mp4 frames [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]"
+  },
+  "slash": {
+   "frames": [
+    "guan/slash/0",
+    "guan/slash/1",
+    "guan/slash/2",
+    "guan/slash/3",
+    "guan/slash/4",
+    "guan/slash/5",
+    "guan/slash/6",
+    "guan/slash/7",
+    "guan/slash/8",
+    "guan/slash/9",
+    "guan/slash/10",
+    "guan/slash/11",
+    "guan/slash/12"
+   ],
+   "ticksPerFrame": 2,
+   "loop": false,
+   "source": "production/clips/guan-slash2.mp4 frames [7, 8, 9, 10, 11, 14, 15, 16, 22, 24, 28, 32, 37]",
+   "contactFrame": 6
+  },
+  "hurt": {
+   "frames": [
+    "guan/hurt/0",
+    "guan/hurt/1"
+   ],
+   "ticksPerFrame": 7,
+   "loop": false,
+   "source": "production/clips/guan-walk.mp4 frames [4, 5]"
+  }
+ },
+ "lu": {
+  "idle": {
+   "frames": [
+    "lu/idle/0",
+    "lu/idle/1"
+   ],
+   "ticksPerFrame": 30,
+   "loop": true,
+   "source": "production/clips/lu-rush.mp4 frames [2, 3]"
+  },
+  "walk": {
+   "frames": [
+    "lu/walk/0",
+    "lu/walk/1",
+    "lu/walk/2",
+    "lu/walk/3",
+    "lu/walk/4",
+    "lu/walk/5",
+    "lu/walk/6",
+    "lu/walk/7",
+    "lu/walk/8",
+    "lu/walk/9",
+    "lu/walk/10",
+    "lu/walk/11"
+   ],
+   "ticksPerFrame": 6,
+   "loop": true,
+   "source": "production/clips/lu-walk2.mp4 frames [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]"
+  },
+  "rushWarn": {
+   "frames": [
+    "lu/rushWarn/0",
+    "lu/rushWarn/1",
+    "lu/rushWarn/2",
+    "lu/rushWarn/3"
+   ],
+   "ticksPerFrame": 5,
+   "loop": false,
+   "source": "production/clips/lu-rush.mp4 frames [6, 8, 10, 12]"
+  },
+  "rush": {
+   "frames": [
+    "lu/rush/0",
+    "lu/rush/1",
+    "lu/rush/2",
+    "lu/rush/3",
+    "lu/rush/4",
+    "lu/rush/5",
+    "lu/rush/6",
+    "lu/rush/7",
+    "lu/rush/8",
+    "lu/rush/9",
+    "lu/rush/10",
+    "lu/rush/11"
+   ],
+   "ticksPerFrame": 3,
+   "loop": true,
+   "source": "production/clips/lu-rush.mp4 frames [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]"
+  },
+  "rushRecover": {
+   "frames": [
+    "lu/rushRecover/0",
+    "lu/rushRecover/1",
+    "lu/rushRecover/2",
+    "lu/rushRecover/3",
+    "lu/rushRecover/4"
+   ],
+   "ticksPerFrame": 5,
+   "loop": false,
+   "source": "production/clips/lu-rush.mp4 frames [33, 34, 35, 36, 37]"
+  },
+  "hurt": {
+   "frames": [
+    "lu/hurt/0",
+    "lu/hurt/1"
+   ],
+   "ticksPerFrame": 7,
+   "loop": false,
+   "source": "production/clips/lu-rush.mp4 frames [8, 9]"
+  }
+ }
+}

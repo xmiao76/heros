@@ -1,0 +1,14 @@
+{
+  "provider": "Grok subscription",
+  "model": "grok-imagine-video-1.5",
+  "parameters": {
+    "prompt": "The same warlord from the reference image, identical face, pheasant-plume crown, red cape, heavy armor and fangtian halberd with crescent side blades. Locked-off static camera, side profile view, flat solid magenta background stays completely unchanged, even lighting. He walks in place toward frame left like on a treadmill, staying exactly in the center of frame, full body, both plumes and the entire halberd always fully visible with margin. Natural relaxed walking cycle with LOW steps, feet staying close to the ground, knees almost straight, absolutely no marching and no high knee lifts. From the very first frame he carries the halberd diagonally across his body in both hands, spear tip up and back, butt down and forward. His heavy cape and armor skirt sway gently and continuously with the steps. He does not travel across the frame, does not turn, no camera motion, no zoom.",
+    "duration": 3,
+    "aspect_ratio": "1:1",
+    "resolution": "480p"
+  },
+  "referenceImage": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\masters\\lu-bu-master.png",
+  "path": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\clips\\video-2026-12-16T23-16-18-277Z-vqoxs8.mp4",
+  "duration": 3,
+  "createdAt": "2026-12-16T23:16:18.279Z"
+}

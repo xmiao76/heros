@@ -1,0 +1,14 @@
+{
+  "provider": "Grok subscription",
+  "model": "grok-imagine-video-1.5",
+  "parameters": {
+    "prompt": "The same warrior from the reference image, identical face, long black beard, green robes and guandao polearm. Locked-off static camera, side profile view facing frame right, flat solid magenta background stays completely unchanged, even lighting. In place in the center of frame, feet planted, he performs ONE powerful horizontal slash with the guandao toward frame right: first he raises and chambers the blade back over his shoulder (preparation), then swings it in a fast horizontal arc fully extended toward frame right (contact), follows through, and returns to a guard stance holding the polearm diagonally. Full body and the entire polearm always fully visible with margin, he does not travel across the frame, does not turn around, no camera motion, no zoom.",
+    "duration": 3,
+    "aspect_ratio": "1:1",
+    "resolution": "480p"
+  },
+  "referenceImage": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\masters\\guan-yu-master.png",
+  "path": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\clips\\video-2026-12-16T23-11-38-912Z-56ni9r.mp4",
+  "duration": 3,
+  "createdAt": "2026-12-16T23:11:38.915Z"
+}
