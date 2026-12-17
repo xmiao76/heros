@@ -71,6 +71,16 @@ the tested build.
 All art, animation and audio are original to this project. Historical
 figures and their famous weapons are depicted in original designs.
 
+## Production credits
+
+- **Execution model** (implementation, asset production, testing and
+  delivery): **Muse-wonder-1.0-Contributor**.
+- **Evaluator model** (independent quality reviewer at every gate, G0–G6,
+  plus this release check): **GPT 6.3 Astra**.
+- Motion source media were generated with the image/video models listed
+  in `production/README.md`; the shipped game contains no AI services and
+  every asset is local.
+
 ## Deployment
 
 Cloudflare Pages project `heros-muse` (see `wrangler.toml`). Preview
