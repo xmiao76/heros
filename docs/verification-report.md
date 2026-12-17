@@ -335,3 +335,38 @@ reviewer at 65.8–83.0 s) and the recorded browser-duel victories took
 minor spear-tip grazes on a
 few source frames and brief stance sliding may be visible; a fighter
 knocked down at the extreme arena edge can extend partly off-screen.
+
+### G6 · Preview delivery — submitted for review
+
+Deployed the exact G5 output to a verified preview target; **Live was
+not touched** (owner instruction required, §7).
+
+- **Safeguards verified before any upload** (read-only API inspection,
+  `scripts/pages-project-info.mjs`; credentials never printed or stored):
+  project `heros-muse`, `production_branch: main`, `source_type: null`
+  (direct-upload project, Git Provider: No) — so automatic production
+  deployment cannot occur (deployments happen only on explicit upload),
+  and Pages has no preview→production promotion path (production changes
+  only via deployments to `main`).
+- **Production identity before**: canonical deployment
+  `1d73605f-2379-4874-87a3-e965807b451c` (branch `main`, created
+  2026-12-13), Live index SHA-256
+  `35ebfa9f…640`.
+- **Build identity**: all 7 `dist/` hashes re-verified against
+  `docs/build-manifest.json` (build `7efbc6c`) immediately before upload;
+  wrangler uploaded exactly those 7 files.
+- **Deployment**: `wrangler pages deploy dist --project-name=heros-muse
+  --branch=preview-agent-redo` → deployment
+  `d9b5d44c-32c8-4e53-8baf-cf2993186c8a`, environment **preview**,
+  created 2026-12-17T02:17:00Z. Immutable URL:
+  **https://d9b5d44c.heros-muse.pages.dev** (branch alias
+  `preview-agent-redo.heros-muse.pages.dev` exists but is not used as
+  evidence).
+- **Production identity after**: canonical deployment still
+  `1d73605f…` on `main`; Live index SHA-256 re-fetched and **identical**
+  (`35ebfa9f…640`). Production is unchanged.
+- **Remote smoke test on the immutable URL**
+  (`scripts/smoke-preview.mjs`, `docs/screenshots/g6/`): ready screen at
+  120/340 HP; playable exchange lands (340→335); staged victory; retry
+  resets to full HP at tick 7; zero console/page errors; 10 network
+  requests, all same-origin (no external or AI-service calls).
