@@ -45,8 +45,11 @@ export class DuelScene extends Phaser.Scene {
   /** inputs physically held across a retry: ignored until each is released */
   private suppressed: InputFrame = { ...NO_INPUT };
   private lastPhase: 1 | 2 | 3 = 1;
-  /** tick of the last phase transition (non-interrupting stance flash cue) */
+  /** tick of the last phase transition (non-interrupting stance/flash cue) */
   private phaseFlashTick = -999;
+  private phaseStancePhase: 2 | 3 = 2;
+  /** tick the deferred stance display began (-1 while still pending) */
+  private stanceStartTick = -1;
   private finishedAtTick = 0;
   private whooshedFor = new Set<string>();
   private readonly seed: number;
@@ -163,6 +166,9 @@ export class DuelScene extends Phaser.Scene {
 
   private restart(): void {
     this.sim = createSim(this.seed);
+    this.phaseFlashTick = -999; // stale phase cues must not leak into a retry
+    this.stanceStartTick = -1;
+    this.lastPhase = 1;
     // No held-input leak into the retry: (a) keys physically held at this
     // moment become the new sim's press baseline, and (b) each held input
     // is suppressed at scene level until it has been released once, so a
@@ -243,7 +249,11 @@ export class DuelScene extends Phaser.Scene {
     this.prevPositions = before;
     for (const ev of this.sim.events) {
       this.audio.handle(ev);
-      if (ev.type === 'phase') this.phaseFlashTick = this.sim.tick;
+      if (ev.type === 'phase') {
+        this.phaseFlashTick = this.sim.tick;
+        this.stanceStartTick = -1;
+        this.phaseStancePhase = ev.move === 'phase3' ? 3 : 2;
+      }
     }
     this.checkWhoosh();
     if (this.sim.phase !== this.lastPhase) {
@@ -307,6 +317,38 @@ export class DuelScene extends Phaser.Scene {
     const prev = this.prevPositions.get(f.id);
     const moving = prev ? Math.abs(f.x - prev.x) + Math.abs(f.z - prev.z) > 0.01 : false;
     let chosen = chooseFrame(animData, f, moving, this.animClock);
+    // Phase transition stance (§4: signal through stance without
+    // interrupting play): Lü Bu visibly shifts stance for ~26 ticks —
+    // halberd raised crosswise (phase II) or a low coil (phase III) —
+    // using real pose frames. The display is DEFERRED to his first free
+    // moment within 240 ticks of the threshold: in live play he is
+    // invariably mid-hurt or mid-move when the crossing hit lands, so a
+    // fixed 26-tick window from the event never became visible (measured
+    // in the first full-duel trace).
+    let stanceActive = -1;
+    if (f.id === 'lu' && this.phaseFlashTick >= 0) {
+      if (this.stanceStartTick < 0 && f.state === 'free' && this.sim.tick - this.phaseFlashTick <= 240) {
+        this.stanceStartTick = this.sim.tick;
+      }
+      if (this.stanceStartTick >= 0) {
+        stanceActive = this.sim.tick - this.stanceStartTick;
+        if (stanceActive >= 26) {
+          this.phaseFlashTick = -999;
+          this.stanceStartTick = -1;
+          stanceActive = -1;
+        }
+      } else if (this.sim.tick - this.phaseFlashTick > 240) {
+        this.phaseFlashTick = -999;
+      }
+      if (stanceActive >= 0 && f.state === 'free') {
+        const stanceAction = this.phaseStancePhase === 3 ? 'spin' : 'guard';
+        const def = animData.lu[stanceAction];
+        if (def) {
+          const t = this.phaseStancePhase === 3 ? Math.min(stanceActive, 11) : Math.min(stanceActive, 15);
+          chosen = { ...chosen, action: stanceAction, frame: frameAt(def, t) };
+        }
+      }
+    }
     // The winner holds a victory pose on the result screen.
     if (this.mode === 'over' && f.state !== 'dead') {
       const victory = animData[f.id]['victory'];
@@ -335,7 +377,7 @@ export class DuelScene extends Phaser.Scene {
     // Wake-up protection reads as a faint brightening, damage flash on hurt,
     // and a brief red flash marks a phase transition without interrupting play.
     if (f.state === 'hurt') sprite.setTint(0xffc9b8);
-    else if (f.id === 'lu' && this.sim.tick - this.phaseFlashTick < 26 && (this.sim.tick - this.phaseFlashTick) % 10 < 5) sprite.setTint(0xff9d8a);
+    else if (f.id === 'lu' && stanceActive >= 0 && stanceActive % 10 < 5) sprite.setTint(0xff9d8a);
     else if (f.wakeProtect > 0 && f.state !== 'down') sprite.setTint(0xfff2cf);
     else sprite.clearTint();
   }

@@ -57,4 +57,15 @@ describe('G4 atlas integrity', () => {
     l.state = 'move'; l.moveId = 'spin'; l.moveT = 3;
     expect(chooseFrame(animData, l, false, 0).action).toBe('spin');
   });
+
+  it('throw landings open the down animation on its lying frames', () => {
+    const plain = createSim(1).guan;
+    plain.state = 'down'; plain.stateT = 0;
+    const thrownDown = createSim(1).guan;
+    thrownDown.state = 'down'; thrownDown.stateT = 0; thrownDown.landedFromThrow = true;
+    const a = chooseFrame(animData, plain, false, 0);
+    const b = chooseFrame(animData, thrownDown, false, 0);
+    expect(a.frame).toBe(animData.guan['down']!.frames[0]);
+    expect(b.frame).toBe(animData.guan['down']!.frames[3]); // 24 ticks in: lying
+  });
 });

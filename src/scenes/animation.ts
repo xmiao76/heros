@@ -53,7 +53,8 @@ export function chooseFrame(anims: AnimData, f: Fighter, moving: boolean, clock 
 
   // Dead fighters hold the final lying frame; the down sequence ends there.
   if (f.state === 'dead') return pick('down', 9999);
-  if (f.state === 'down') return pick('down', f.stateT);
+  // A throw landing already showed the fall: open on the lying frames.
+  if (f.state === 'down') return pick('down', f.landedFromThrow ? f.stateT + 24 : f.stateT);
   if (f.state === 'getup') return pick('getup', f.stateT);
   if (f.state === 'hurt') return pick('hurt', f.stateT);
   if (f.state === 'grabbed') return pick('grabbed', f.stateT);

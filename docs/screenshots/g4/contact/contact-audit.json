@@ -3,165 +3,502 @@
  "results": [
   {
    "move": "slash1",
-   "hit": {
-    "tick": 11,
-    "moveT": 11,
-    "frame": "guan/slash1/5",
-    "damage": 5
-   },
+   "hits": [
+    {
+     "tick": 11,
+     "move": "slash1",
+     "damage": 5,
+     "moveT": 11,
+     "frame": "guan/slash1/5"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": [
     12,
     13
    ],
-   "verdict": "OK (hit moveT 11, contact window 12,13, delta 1)",
-   "screenshot": "slash1-hit.png"
+   "verdict": "1 damage application(s) in full window; first hit moveT 11 vs contact window 12,13 (delta 1)",
+   "shots": [
+    {
+     "file": "slash1-hit-1-t10.png",
+     "tick": 10,
+     "gap": 116,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "guan/slash1/5"
+    },
+    {
+     "file": "slash1-hit-t11.png",
+     "tick": 11,
+     "gap": 121,
+     "guanHp": 120,
+     "luHp": 335,
+     "actorFrame": "guan/slash1/5"
+    },
+    {
+     "file": "slash1-hit+1-t12.png",
+     "tick": 12,
+     "gap": 119,
+     "guanHp": 120,
+     "luHp": 335,
+     "actorFrame": "guan/slash1/6"
+    }
+   ]
   },
   {
    "move": "slash2",
-   "hit": {
-    "tick": 11,
-    "moveT": 11,
-    "frame": "guan/slash2/5",
-    "damage": 5
-   },
+   "hits": [
+    {
+     "tick": 11,
+     "move": "slash2",
+     "damage": 5,
+     "moveT": 11,
+     "frame": "guan/slash2/5"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": [
     12,
     13
    ],
-   "verdict": "OK (hit moveT 11, contact window 12,13, delta 1)",
-   "screenshot": "slash2-hit.png"
+   "verdict": "1 damage application(s) in full window; first hit moveT 11 vs contact window 12,13 (delta 1)",
+   "shots": [
+    {
+     "file": "slash2-hit-1-t10.png",
+     "tick": 10,
+     "gap": 116,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "guan/slash2/5"
+    },
+    {
+     "file": "slash2-hit-t11.png",
+     "tick": 11,
+     "gap": 121,
+     "guanHp": 120,
+     "luHp": 335,
+     "actorFrame": "guan/slash2/5"
+    },
+    {
+     "file": "slash2-hit+1-t12.png",
+     "tick": 12,
+     "gap": 119,
+     "guanHp": 120,
+     "luHp": 335,
+     "actorFrame": "guan/slash2/6"
+    }
+   ]
   },
   {
    "move": "slash3",
-   "hit": {
-    "tick": 12,
-    "moveT": 12,
-    "frame": "guan/slash3/6",
-    "damage": 6
-   },
+   "hits": [
+    {
+     "tick": 12,
+     "move": "slash3",
+     "damage": 6,
+     "moveT": 12,
+     "frame": "guan/slash3/6"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": [
     12,
     13
    ],
-   "verdict": "OK (hit moveT 12, contact window 12,13, delta 0)",
-   "screenshot": "slash3-hit.png"
+   "verdict": "1 damage application(s) in full window; first hit moveT 12 vs contact window 12,13 (delta 0)",
+   "shots": [
+    {
+     "file": "slash3-hit-1-t11.png",
+     "tick": 11,
+     "gap": 117,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "guan/slash3/5"
+    },
+    {
+     "file": "slash3-hit-t12.png",
+     "tick": 12,
+     "gap": 123,
+     "guanHp": 120,
+     "luHp": 334,
+     "actorFrame": "guan/slash3/6"
+    },
+    {
+     "file": "slash3-hit+1-t13.png",
+     "tick": 13,
+     "gap": 122,
+     "guanHp": 120,
+     "luHp": 334,
+     "actorFrame": "guan/slash3/6"
+    }
+   ]
   },
   {
    "move": "slash4",
-   "hit": {
-    "tick": 13,
-    "moveT": 13,
-    "frame": "guan/slash4/6",
-    "damage": 8
-   },
+   "hits": [
+    {
+     "tick": 13,
+     "move": "slash4",
+     "damage": 8,
+     "moveT": 13,
+     "frame": "guan/slash4/6"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": [
     14,
     15
    ],
-   "verdict": "OK (hit moveT 13, contact window 14,15, delta 1)",
-   "screenshot": "slash4-hit.png"
+   "verdict": "1 damage application(s) in full window; first hit moveT 13 vs contact window 14,15 (delta 1)",
+   "shots": [
+    {
+     "file": "slash4-hit-1-t12.png",
+     "tick": 12,
+     "gap": 116,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "guan/slash4/6"
+    },
+    {
+     "file": "slash4-hit-t13.png",
+     "tick": 13,
+     "gap": 129,
+     "guanHp": 120,
+     "luHp": 332,
+     "actorFrame": "guan/slash4/6"
+    },
+    {
+     "file": "slash4-hit+1-t14.png",
+     "tick": 14,
+     "gap": 127,
+     "guanHp": 120,
+     "luHp": 332,
+     "actorFrame": "guan/slash4/7"
+    }
+   ]
   },
   {
    "move": "shoulder",
-   "hit": {
-    "tick": 6,
-    "moveT": 6,
-    "frame": "guan/shoulder/2",
-    "damage": 7
-   },
+   "hits": [
+    {
+     "tick": 6,
+     "move": "shoulder",
+     "damage": 7,
+     "moveT": 6,
+     "frame": "guan/shoulder/2"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": [
     3,
     5
    ],
-   "verdict": "OK (hit moveT 6, contact window 3,5, delta 1)",
-   "screenshot": "shoulder-hit.png"
+   "verdict": "1 damage application(s) in full window; first hit moveT 6 vs contact window 3,5 (delta 1)",
+   "shots": [
+    {
+     "file": "shoulder-hit-1-t5.png",
+     "tick": 5,
+     "gap": 101,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "guan/shoulder/1"
+    },
+    {
+     "file": "shoulder-hit-t6.png",
+     "tick": 6,
+     "gap": 113,
+     "guanHp": 120,
+     "luHp": 333,
+     "actorFrame": "guan/shoulder/2"
+    },
+    {
+     "file": "shoulder-hit+1-t7.png",
+     "tick": 7,
+     "gap": 106,
+     "guanHp": 120,
+     "luHp": 333,
+     "actorFrame": "guan/shoulder/2"
+    }
+   ]
   },
   {
    "move": "burst",
-   "hit": {
-    "tick": 10,
-    "moveT": 10,
-    "frame": "guan/burst/5",
-    "damage": 12
-   },
+   "hits": [
+    {
+     "tick": 10,
+     "move": "burst",
+     "damage": 12,
+     "moveT": 10,
+     "frame": "guan/burst/5"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": [
     10,
     11
    ],
-   "verdict": "OK (hit moveT 10, contact window 10,11, delta 0)",
-   "screenshot": "burst-hit.png"
+   "verdict": "1 damage application(s) in full window; first hit moveT 10 vs contact window 10,11 (delta 0)",
+   "shots": [
+    {
+     "file": "burst-hit-1-t9.png",
+     "tick": 9,
+     "gap": 100,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "guan/burst/4"
+    },
+    {
+     "file": "burst-hit-t10.png",
+     "tick": 10,
+     "gap": 116,
+     "guanHp": 115,
+     "luHp": 328,
+     "actorFrame": "guan/burst/5"
+    },
+    {
+     "file": "burst-hit+1-t11.png",
+     "tick": 11,
+     "gap": 116,
+     "guanHp": 115,
+     "luHp": 328,
+     "actorFrame": "guan/burst/5"
+    }
+   ]
   },
   {
    "move": "jumpkick",
-   "hit": {
-    "tick": 9,
-    "moveT": 7,
-    "frame": "guan/jumpkick/1",
-    "damage": 8
-   },
+   "hits": [
+    {
+     "tick": 9,
+     "move": "jumpkick",
+     "damage": 8,
+     "moveT": 7,
+     "frame": "guan/jumpkick/1"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": [
     8,
     11
    ],
-   "verdict": "OK (hit moveT 7, contact window 8,11, delta 1)",
-   "screenshot": "jumpkick-hit.png"
+   "verdict": "1 damage application(s) in full window; first hit moveT 7 vs contact window 8,11 (delta 1)",
+   "shots": [
+    {
+     "file": "jumpkick-hit-1-t8.png",
+     "tick": 8,
+     "gap": 107,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "guan/jumpkick/1"
+    },
+    {
+     "file": "jumpkick-hit-t9.png",
+     "tick": 9,
+     "gap": 115,
+     "guanHp": 120,
+     "luHp": 332,
+     "actorFrame": "guan/jumpkick/1"
+    },
+    {
+     "file": "jumpkick-hit+1-t10.png",
+     "tick": 10,
+     "gap": 112,
+     "guanHp": 120,
+     "luHp": 332,
+     "actorFrame": "guan/jumpkick/2"
+    }
+   ]
   },
   {
    "move": "swing",
-   "hit": {
-    "tick": 32,
-    "moveT": 32,
-    "frame": "lu/swing/8",
-    "damage": 11
-   },
+   "hits": [
+    {
+     "tick": 32,
+     "move": "swing",
+     "damage": 11,
+     "moveT": 32,
+     "frame": "lu/swing/8"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": [
     32,
     35
    ],
-   "verdict": "OK (hit moveT 32, contact window 32,35, delta 0)",
-   "screenshot": "swing-hit.png"
+   "verdict": "1 damage application(s) in full window; first hit moveT 32 vs contact window 32,35 (delta 0)",
+   "shots": [
+    {
+     "file": "swing-hit-1-t31.png",
+     "tick": 31,
+     "gap": 158,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "lu/swing/7"
+    },
+    {
+     "file": "swing-hit-t32.png",
+     "tick": 32,
+     "gap": 170,
+     "guanHp": 109,
+     "luHp": 340,
+     "actorFrame": "lu/swing/8"
+    },
+    {
+     "file": "swing-hit+1-t33.png",
+     "tick": 33,
+     "gap": 169,
+     "guanHp": 109,
+     "luHp": 340,
+     "actorFrame": "lu/swing/8"
+    }
+   ]
   },
   {
    "move": "rush",
-   "hit": {
-    "tick": 36,
-    "moveT": 16,
-    "frame": "lu/rush/5",
-    "damage": 10
-   },
+   "hits": [
+    {
+     "tick": 36,
+     "move": "rush",
+     "damage": 10,
+     "moveT": 16,
+     "frame": "lu/rush/5"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": null,
-   "verdict": "hit at moveT 16 (no contactFrame declared)",
-   "screenshot": "rush-hit.png"
+   "verdict": "1 damage application(s); first hit moveT 16 (travel-dependent contact, see adjacent frames + gap)",
+   "shots": [
+    {
+     "file": "rush-hit-1-t35.png",
+     "tick": 35,
+     "gap": 183,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "lu/rush/5"
+    },
+    {
+     "file": "rush-hit-t36.png",
+     "tick": 36,
+     "gap": 188,
+     "guanHp": 110,
+     "luHp": 340,
+     "actorFrame": "lu/rush/5"
+    },
+    {
+     "file": "rush-hit+1-t37.png",
+     "tick": 37,
+     "gap": 178,
+     "guanHp": 110,
+     "luHp": 340,
+     "actorFrame": "lu/rush/5"
+    }
+   ]
   },
   {
    "move": "spin",
-   "hit": {
-    "tick": 21,
-    "moveT": 21,
-    "frame": "lu/spin/5",
-    "damage": 9
-   },
+   "hits": [
+    {
+     "tick": 21,
+     "move": "spin",
+     "damage": 9,
+     "moveT": 21,
+     "frame": "lu/spin/5"
+    }
+   ],
+   "hitCount": 1,
+   "grabTicks": {},
    "contactWindow": [
     20,
     23
    ],
-   "verdict": "OK (hit moveT 21, contact window 20,23, delta 0)",
-   "screenshot": "spin-hit.png"
+   "verdict": "1 damage application(s) in full window; first hit moveT 21 vs contact window 20,23 (delta 0)",
+   "shots": [
+    {
+     "file": "spin-hit-1-t20.png",
+     "tick": 20,
+     "gap": 120,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "lu/spin/5"
+    },
+    {
+     "file": "spin-hit-t21.png",
+     "tick": 21,
+     "gap": 134,
+     "guanHp": 111,
+     "luHp": 340,
+     "actorFrame": "lu/spin/5"
+    },
+    {
+     "file": "spin-hit+1-t22.png",
+     "tick": 22,
+     "gap": 134,
+     "guanHp": 111,
+     "luHp": 340,
+     "actorFrame": "lu/spin/5"
+    }
+   ]
   },
   {
-   "move": "grab(landing)",
-   "hit": {
-    "tick": 71,
-    "moveT": 0,
-    "frame": "lu/walk/2",
-    "damage": 13
+   "move": "grab",
+   "hits": [],
+   "hitCount": 0,
+   "grabTicks": {
+    "connect": 13,
+    "release": 43,
+    "land": {
+     "tick": 71,
+     "damage": 13
+    }
    },
    "contactWindow": [
     10,
     14
    ],
-   "verdict": "grab connected at moveT 13 (reach window 10,14), landing damage 13 at tick 71 — see G3 grab trace for single-application proof",
-   "screenshot": "grab(landing)-hit.png"
+   "verdict": "grab connect tick 13, release tick 43, single landing damage 13 at tick 71; other hit events: 0",
+   "shots": [
+    {
+     "file": "grab-connect-t13.png",
+     "tick": 13,
+     "gap": 60,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "lu/grabHold/0"
+    },
+    {
+     "file": "grab-release-t43.png",
+     "tick": 43,
+     "gap": 46,
+     "guanHp": 120,
+     "luHp": 340,
+     "actorFrame": "lu/idle/2"
+    },
+    {
+     "file": "grab-land-t71.png",
+     "tick": 71,
+     "gap": 160,
+     "guanHp": 107,
+     "luHp": 340,
+     "actorFrame": "lu/walk/2"
+    },
+    {
+     "file": "grab-land+3-t74.png",
+     "tick": 74,
+     "gap": 153,
+     "guanHp": 107,
+     "luHp": 340,
+     "actorFrame": "lu/walk/3"
+    }
+   ]
   }
  ]
 }

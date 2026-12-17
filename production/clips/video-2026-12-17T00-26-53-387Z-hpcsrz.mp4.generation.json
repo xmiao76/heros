@@ -1,0 +1,14 @@
+{
+  "provider": "Grok subscription",
+  "model": "grok-imagine-video-1.5",
+  "parameters": {
+    "prompt": "The same warlord from the reference image, identical face, pheasant-plume crown, red cape, heavy armor and fangtian halberd with crescent side blades. Locked-off static camera, side profile view facing frame left, flat solid magenta background stays completely unchanged, even lighting. IMPORTANT FRAMING: the figure is SMALL in frame, occupying only about 55 percent of the frame height, centred, with wide empty magenta margin on ALL sides — his cape, plumes and halberd must NEVER touch or cross any edge of the frame at any moment. He performs a charging rush IN PLACE like on a treadmill: first he crouches and leans forward with the halberd lowered pointing toward frame left (warning), then drives forward in a powerful low charging run in place, legs pumping, cape streaming behind him but staying well inside the frame, halberd held forward, then he brakes to a stop and straightens. No camera motion, no zoom.",
+    "duration": 3,
+    "aspect_ratio": "1:1",
+    "resolution": "480p"
+  },
+  "referenceImage": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\masters\\lu-bu-master.png",
+  "path": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\clips\\video-2026-12-17T00-26-53-387Z-hpcsrz.mp4",
+  "duration": 3,
+  "createdAt": "2026-12-17T00:26:53.389Z"
+}

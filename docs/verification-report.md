@@ -235,3 +235,51 @@ Boss behaviour per §4, all in `src/combat/ai.ts` + `sim.ts`:
   visually raised (moveT ≥ 3); dead fighters hold the lying frame;
   winners play their victory clip on the result screen; idle breathing
   runs on a render clock so the ready screen is alive.
+
+G4 first verdict: REWORK (`fb84fdf`). Retest fixes:
+
+- **Continuous full duel through both thresholds to a result**
+  (`scripts/capture-g4-full.mjs`, `docs/screenshots/g4/full-duel/`):
+  one unbroken run, seed 2026 — Guan Yu wins at tick 6978 (116.3 s sim
+  time) with 52 HP left; phases I→II→III; all four chain stages, Burst,
+  dash, guard, swing, rush, grab (connected: 15 grabbed + 14 thrown
+  trace samples, throwLand event) and Spinning Breakaway all occur with
+  final animation. The counter-strategy bot runs in-page at tick rate
+  driving the scene's sampled key state (three disclosed Node-keyboard
+  runs died in phase 2 from poll/screenshot latency at headless frame
+  rates; physical-key paths remain proven at G1/G2, and Enter/M/retry
+  here are still physical keys). For presentation the bot lets the first
+  phase-2 grab connect instead of escaping it — the AI chooses and
+  executes the throw itself.
+- **Actual audio output recorded and measured**: the master gain is
+  tapped to a MediaRecorder during the same run
+  (`duel-audio.webm`, analysis in `audio-analysis.txt`): audible
+  synthesized output before/after (mean −37.0/−36.4 dB, peaks −13.7/−8.7
+  dB), digital silence while muted (−91 dB; silencedetect finds exactly
+  the 34.3–41.0 s window between the M presses at 35.0 s and 41.4 s wall
+  time). This proves output and mute/unmute behaviour; how the mix
+  *sounds* to a human remains unverified.
+- **Phase stance is real, and visible**: the transition signal was only a
+  tint and its 26-tick window never coincided with a free frame in live
+  play (measured in the first duel trace). The stance display is now
+  deferred to Lü Bu's first free moment within 240 ticks (guard pose for
+  phase II, spin-coil pose for phase III, ~26 ticks). It appears in the
+  continuous trace (guard frames at ticks 2306–2311 with no move active;
+  spin/0 at 4050) and in the staged exact-tick capture
+  (`docs/screenshots/g4/stance/`, crossings at tick 12, stances at 25).
+  Stale-cue leak fixed: `restart()` resets the cue state, verified by the
+  run's retry check (phaseFlashTick −999, tint 0xffffff, full HP).
+- **Silhouette truncation repaired**: `production/scripts/audit_borders.py`
+  quantified edge contact for every selected frame; the original
+  rush/spin clips crop the cape at the source edge (200–300 px). After a
+  rejected prompt-only attempt, both were regenerated from a framed
+  master (figure at ~58% height; `lu-rush3`/`lu-spin3`) and packer-refit
+  onto a per-clip virtual canvas (one transform per clip, standard
+  614 px figure height, 8 px margin). Post-repair rush/spin hit frames
+  are full-frame in the new contact audit.
+- **Contact audit v2**: two passes per move — full-window damage counts
+  (exactly one application for every damaging move) and full-frame
+  screenshots at hit−1/hit/hit+1 ticks (grab: connect/release/land/
+  land+3). Throw landings now open the down animation on its lying
+  frames (`landedFromThrow`), so the landing tick no longer shows an
+  upright recoil. 47 unit tests pass.

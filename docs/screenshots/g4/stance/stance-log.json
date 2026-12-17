@@ -1,0 +1,23 @@
+{
+ "findings": {
+  "phase2": {
+   "hpBefore": 206,
+   "crossedAt": 12,
+   "stanceAt": {
+    "tick": 25,
+    "frame": "lu/guard/0",
+    "state": "free"
+   }
+  },
+  "phase3": {
+   "hpBefore": 104,
+   "crossedAt": 12,
+   "stanceAt": {
+    "tick": 25,
+    "frame": "lu/spin/0",
+    "state": "free"
+   }
+  }
+ },
+ "pageErrors": []
+}

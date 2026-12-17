@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from build_atlases import despill  # noqa: E402
 from PIL import Image  # noqa: E402
 
-src = Path("production/frames-video/lu-idle-keyed/frame-0010.png")
+src = Path("production/frames-video/lu-down-keyed/frame-0005.png")
 frame = Image.open(src).convert("RGBA")
 bg = Image.open("production/masters/clearing-master.png").convert("RGB").resize((1280, 720))
 before = bg.convert("RGBA")

@@ -115,6 +115,10 @@ export interface Fighter {
   throwVx: number;
   throwVz: number;
   pendingLandingDamage: number;
+  /** render hint: this knockdown came from a throw landing, so the down
+   *  animation should open on its lying frames, not the fall (the fall was
+   *  already shown by the thrown arc) */
+  landedFromThrow: boolean;
 }
 
 export type SimEventType =
@@ -169,7 +173,7 @@ function makeFighter(id: FighterId, x: number, facing: 1 | -1): Fighter {
     state: 'free', moveId: null, moveT: 0, hasHit: false, hitConnected: false, burstCostPaid: false,
     stateT: 0, wakeProtect: 0, chainStage: 1, chainWindow: 0,
     prevInput: { ...NO_INPUT }, lastTapLeft: -999, lastTapRight: -999, walkPhase: 0,
-    lockedX: 0, lockedZ: 0, lockedVx: 0, lockedVz: 0, lockedFacing: facing, throwVx: 0, throwVz: 0, pendingLandingDamage: 0,
+    lockedX: 0, lockedZ: 0, lockedVx: 0, lockedVz: 0, lockedFacing: facing, throwVx: 0, throwVz: 0, pendingLandingDamage: 0, landedFromThrow: false,
   };
 }
 
@@ -347,6 +351,7 @@ function applyHit(s: SimState, hit: PendingHit): void {
     defender.moveId = null;
     if (def.knockdown || defender.y > 0) {
       defender.state = 'down';
+      defender.landedFromThrow = false;
       defender.stateT = 0;
       defender.y = Math.max(defender.y, 0);
       defender.vy = 0;
@@ -371,7 +376,7 @@ function fighterTimers(s: SimState, f: Fighter): void {
     case 'down':
       f.stateT += 1;
       f.y = 0;
-      if (f.stateT >= 48) { f.state = 'getup'; f.stateT = 0; f.wakeProtect = 44; emit(s, { tick: s.tick, type: 'getup', fighter: f.id }); }
+      if (f.stateT >= 48) { f.state = 'getup'; f.stateT = 0; f.landedFromThrow = false; f.wakeProtect = 44; emit(s, { tick: s.tick, type: 'getup', fighter: f.id }); }
       break;
     case 'getup':
       f.stateT += 1;
@@ -391,7 +396,7 @@ function fighterTimers(s: SimState, f: Fighter): void {
         f.hp = Math.max(0, f.hp - dmg);
         emit(s, { tick: s.tick, type: 'throwLand', fighter: f.id, damage: dmg, x: f.x, z: f.z });
         if (f.hp <= 0) { f.state = 'dead'; }
-        else { f.state = 'down'; f.stateT = 0; }
+        else { f.state = 'down'; f.stateT = 0; f.landedFromThrow = true; }
       }
       break;
     }

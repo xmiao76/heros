@@ -321,7 +321,7 @@
    ],
    "ticksPerFrame": 5,
    "loop": false,
-   "source": "production/clips/lu-rush.mp4 frames [6, 8, 10, 12]"
+   "source": "production/clips/lu-rush3.mp4 frames [6, 8, 10, 12]"
   },
   "rush": {
    "frames": [
@@ -332,27 +332,22 @@
     "lu/rush/4",
     "lu/rush/5",
     "lu/rush/6",
-    "lu/rush/7",
-    "lu/rush/8",
-    "lu/rush/9",
-    "lu/rush/10",
-    "lu/rush/11"
+    "lu/rush/7"
    ],
    "ticksPerFrame": 3,
    "loop": true,
-   "source": "production/clips/lu-rush.mp4 frames [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]"
+   "source": "production/clips/lu-rush3.mp4 frames [19, 20, 23, 25, 27, 29, 31, 33]"
   },
   "rushRecover": {
    "frames": [
     "lu/rushRecover/0",
     "lu/rushRecover/1",
     "lu/rushRecover/2",
-    "lu/rushRecover/3",
-    "lu/rushRecover/4"
+    "lu/rushRecover/3"
    ],
-   "ticksPerFrame": 5,
+   "ticksPerFrame": 6,
    "loop": false,
-   "source": "production/clips/lu-rush.mp4 frames [33, 34, 35, 36, 37]"
+   "source": "production/clips/lu-rush3.mp4 frames [34, 35, 36, 37]"
   },
   "grab": {
    "frames": [
@@ -413,7 +408,7 @@
    ],
    "ticksPerFrame": 4,
    "loop": false,
-   "source": "production/clips/lu-spin.mp4 frames [8, 10, 12, 14, 16, 18, 20, 22, 24, 27, 30, 34, 37]",
+   "source": "production/clips/lu-spin3.mp4 frames [8, 10, 12, 15, 17, 19, 21, 23, 25, 28, 31, 34, 37]",
    "contactFrame": 5
   },
   "hurt": {
