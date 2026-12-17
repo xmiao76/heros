@@ -195,7 +195,7 @@ Boss behaviour per §4, all in `src/combat/ai.ts` + `sim.ts`:
   shots show idle-frame fallbacks, e.g. the two fighters face-to-face
   during the hold).
 
-### G4 · Full presentation — submitted for review
+### G4 · Full presentation — PASS (2026-12-16, after one REWORK round)
 
 - **Complete animation set**, every action video-derived and traced to its
   clip via `src/anim-data.json` `source` fields: idle (both), four distinct
@@ -212,6 +212,14 @@ Boss behaviour per §4, all in `src/combat/ai.ts` + `sim.ts`:
   move/state resolves to its exact action (no silent idle fallbacks).
   Two-stage magenta despill repairs purple-baked weapon shafts
   (`production/sheets/despill-preview.png`).
+Final G4 verdict after rework (below): `G4 · a48db0d | gpt-6.3-astra |
+PASS` — reviewer independently measured the mute silence window and the
+deferred-stance trace samples; non-blocking note that the duel log's
+sampled `grabSeen` flag disagrees with the trace's grabbed samples (the
+trace is authoritative). Limitations recorded: frame sequences/tick data
+and recorded audio signal reviewed, not WebM playback or subjective sound
+quality; minor tip grazes and brief stance sliding remain polish risks.
+
 - **Contact timing vs final animation** (`scripts/capture-contact.mjs`,
   `docs/screenshots/g4/contact/contact-audit.json` + per-move hit
   screenshots): every damaging window lands within 1 tick of its atlas

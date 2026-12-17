@@ -1,0 +1,7 @@
+# Cloudflare Pages — direct-upload project for Duel on Huarong Road.
+# Project name is "heros-muse" (Live URL: https://heros-muse.pages.dev/).
+# Production branch is "main"; preview deployments use a non-production
+# branch only. Publish to Live only on the owner's explicit instruction.
+name = "heros-muse"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-12"
