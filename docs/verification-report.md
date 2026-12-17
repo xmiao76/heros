@@ -292,7 +292,16 @@ G4 first verdict: REWORK (`fb84fdf`). Retest fixes:
   frames (`landedFromThrow`), so the landing tick no longer shows an
   upright recoil. 47 unit tests pass.
 
-### G5 · Local candidate — submitted for review
+### G5 · Local candidate — PASS (2026-12-16, after one docs-only REWORK)
+
+Final verdict: `G5 · build 7efbc6c / documentation d0a2657 |
+gpt-6.3-astra | PASS`. The reviewer independently rebuilt the candidate
+and matched all seven manifest hashes, and reran the
+pause/mute/victory/retry e2e test on all four browser/size combinations
+against the preview server (4/4). The single finding was documentation
+accuracy (pacing claims), fixed in `d0a2657` with the build/manifest
+unchanged. Limitations recorded: human pacing and audible quality remain
+unverified; tip grazes, stance sliding and edge overhang remain disclosed.
 
 Candidate: commit `7efbc6c`, build ID `7efbc6c` (SHA-256 manifest of the
 exact tested `dist/`: `docs/build-manifest.json`, 7 files, 7,082,541
