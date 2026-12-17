@@ -291,3 +291,35 @@ G4 first verdict: REWORK (`fb84fdf`). Retest fixes:
   land+3). Throw landings now open the down animation on its lying
   frames (`landedFromThrow`), so the landing tick no longer shows an
   upright recoil. 47 unit tests pass.
+
+### G5 · Local candidate — submitted for review
+
+Candidate: commit `7efbc6c`, build ID `7efbc6c` (SHA-256 manifest of the
+exact tested `dist/`: `docs/build-manifest.json`, 7 files, 7,082,541
+bytes; regenerate with `node scripts/build-manifest.mjs`).
+
+- `npm run typecheck` — pass. `npm test` — 47/47 pass. `npm run build` —
+  pass (only the standard Rollup chunk-size warning for the Phaser
+  bundle).
+- `npm run e2e` against the built game served by `npm run preview` —
+  **12/12 pass**: Chrome and Edge, each at 1280×720 and 1920×1080
+  (`playwright.config.ts`, `e2e/duel.spec.ts`). Per combination: loads to
+  the ready screen with zero console/page errors; a playable exchange
+  (approach on foot with physical keys, landed slash reduces Lü Bu's
+  HP); pause freezes the sim tick, Enter resumes, mute persists to
+  localStorage, victory, and instant retry to full HP/start state.
+  Screenshots per combination in `docs/screenshots/final/`.
+- Static shipping check: `dist/` contains only `index.html`, one JS
+  bundle and the five local asset files (two WebP atlases + JSON,
+  clearing) — no production archive, no credentials, no external
+  requests (all loads same-origin during e2e; gameplay has no network
+  or AI-service dependency).
+- README is in place (play/build/verify/how-it-is-made/deployment).
+
+Known issues carried honestly (no change since their gate evidence):
+audible sound quality has not been human-judged (levels and mute are
+measured); the 90–150 s practiced-human pacing target is supported only
+by labelled scripted-bot runs (66–83 s at 300 HP-era tuning, 110–116 s
+bot victories in the recorded browser duels); minor spear-tip grazes on a
+few source frames and brief stance sliding may be visible; a fighter
+knocked down at the extreme arena edge can extend partly off-screen.
