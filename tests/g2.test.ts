@@ -14,7 +14,7 @@ function stage(sim: ReturnType<typeof createSim>, dx = 120) {
 describe('G2 contact & damage timing (implemented actions)', () => {
   it('slash damage lands within one tick of the atlas contact frame', () => {
     const s = createSim(11); stage(s, 120);
-    const def = (animData as { guan: { slash: { contactFrame: number; ticksPerFrame: number } } }).guan.slash;
+    const def = (animData as { guan: { slash1: { contactFrame: number; ticksPerFrame: number } } }).guan.slash1;
     const contactTick = def.contactFrame * def.ticksPerFrame; // first tick the contact frame is displayed
     startMove(s, s.guan, 'slash1');
     let hitTickOffset: number | null = null;

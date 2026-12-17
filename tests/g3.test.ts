@@ -88,6 +88,22 @@ describe('G3 boss moves', () => {
     expect(s.guan.hp).toBe(hp0 - 13); // exactly one landing application
   });
 
+  it('throw arc integrates gravity once (release-to-landing duration)', () => {
+    const s = createSim(21); stage(s, 560, 620);
+    startMove(s, s.lu, 'grab');
+    let releaseTick = -1;
+    let landTick = -1;
+    for (let i = 0; i < 160; i++) {
+      stepSim(s, inp({}));
+      if (releaseTick < 0 && s.guan.state === 'thrown') releaseTick = s.tick;
+      if (releaseTick >= 0 && s.guan.state === 'down') { landTick = s.tick; break; }
+    }
+    expect(releaseTick).toBeGreaterThan(0);
+    // Single integration: vy 9.5, gravity 0.85, from y=26 -> ~24 ticks.
+    // The old double integration landed in ~14.
+    expect(landTick - releaseTick).toBeGreaterThanOrEqual(20);
+  });
+
   it('missed grab leaves Guan Yu free and Lü Bu in recovery', () => {
     const s = createSim(21); stage(s, 400, 620); // out of grab reach
     startMove(s, s.lu, 'grab');

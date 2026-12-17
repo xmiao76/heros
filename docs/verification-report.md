@@ -130,7 +130,18 @@ Spinning Breakaway, hurt/knockdown/getup sets. Traced already: slash1
 windows/damage exist and are unit-tested; G4 must trace each against its
 final frames, reusing the manual-stepper method.
 
-### G3 · Boss and pacing — submitted for review
+### G3 · Boss and pacing — PASS (2026-12-16)
+
+Final verdict: `G3 · 6410ebf | gpt-6.3-astra | PASS`. The reviewer
+independently reproduced depth escapes from the exact arena corner against
+swing, grab, spin and rush at the 175 reach, and the throw timing from the
+browser trace (hold tick 13, release 43, single 13 damage on landing).
+Two non-blocking notes carried into G4: the organic-rush screenshot/probe
+pair was asynchronous (G4 contact work uses the synchronized manual
+stepper), and throw physics integrated gravity twice — fixed at G4 start
+with a release-to-landing duration regression test. Limitations recorded:
+scripted pacing does not prove practiced-human timing; sampled
+frames/traces, not normal-speed motion or audio.
 
 Boss behaviour per §4, all in `src/combat/ai.ts` + `sim.ts`:
 
@@ -183,3 +194,44 @@ Boss behaviour per §4, all in `src/combat/ai.ts` + `sim.ts`:
   sync is what G3 claims; grab/spin *animation* remains G4 — the current
   shots show idle-frame fallbacks, e.g. the two fighters face-to-face
   during the hold).
+
+### G4 · Full presentation — submitted for review
+
+- **Complete animation set**, every action video-derived and traced to its
+  clip via `src/anim-data.json` `source` fields: idle (both), four distinct
+  chain stages (chop / backhand return / step thrust / overhead finisher),
+  dash, shoulder, jump, jump-kick, Dragon Burst spin, hurt, knockdown,
+  get-up, grabbed, thrown, victory; Broad Swing, Guard, Rolling Rush
+  (+warning/recovery), Grab, GrabHold (reach→lift→hurl), GrabMiss,
+  Spinning Breakaway. Attempt discipline kept: three G4 clips were
+  rejected and retried once each (spin blade morph, jump-kick weapon
+  duplication, weak finisher); no action exceeded two attempts; no rig
+  fallback was needed. Full log in `production/README.md`.
+- **Atlas integrity** (`tests/atlas.test.ts`): every anim frame exists in
+  its WebP atlas, both textures ≤4096×3445 (2/3-scale packing), every sim
+  move/state resolves to its exact action (no silent idle fallbacks).
+  Two-stage magenta despill repairs purple-baked weapon shafts
+  (`production/sheets/despill-preview.png`).
+- **Contact timing vs final animation** (`scripts/capture-contact.mjs`,
+  `docs/screenshots/g4/contact/contact-audit.json` + per-move hit
+  screenshots): every damaging window lands within 1 tick of its atlas
+  contact frame — slash1–4, shoulder, Burst, jump-kick, swing, spin,
+  rush (G2 montage), grab (connect at reach frame; landing damage per
+  the G3 trace). Four initial offsets (slash2, slash4, Burst, spin) were
+  found by this audit and corrected by frame selection / sim window.
+- **Full duel at normal speed**: `docs/screenshots/g4/duel/duel.webm`
+  (~56 s, live AI vs a keyboard bot, seed 42) with
+  `duel-contact-sheet.png`, 430-sample trace and move screenshots; all
+  four chain stages and guard/swing/rush observed organically in this
+  segment (phases 2–3 were not reached in 50 s at this pace — phase cues
+  themselves are covered by the G3 captures plus the new non-interrupting
+  phase flash tint and phase-reactive music tempo in `src/audio.ts`).
+  WebAudio context verified `running` with the music scheduler active;
+  mute state read back from the same run. **Audible sound quality was not
+  human-verified** (headless capture proves synthesis runs, not how it
+  sounds).
+- Carry-overs fixed: throw gravity double-integration (G3 note) with a
+  duration regression test; guard blocking now starts when the halberd is
+  visually raised (moveT ≥ 3); dead fighters hold the lying frame;
+  winners play their victory clip on the result screen; idle breathing
+  runs on a render clock so the ready screen is alive.

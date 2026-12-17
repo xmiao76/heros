@@ -40,7 +40,7 @@ export interface ChosenFrame {
  * clips do not exist yet fall back to the closest built action — the build
  * script's anim data records exactly which clip each action came from.
  */
-export function chooseFrame(anims: AnimData, f: Fighter, moving: boolean): ChosenFrame {
+export function chooseFrame(anims: AnimData, f: Fighter, moving: boolean, clock = 0): ChosenFrame {
   const atlas = f.id;
   const table = anims[atlas];
   // Masters face: Guan right, Lü Bu left. Flip when facing the other way.
@@ -51,19 +51,22 @@ export function chooseFrame(anims: AnimData, f: Fighter, moving: boolean): Chose
     return { atlas, action: name, frame: frameAt(def, t), flip };
   };
 
-  if (f.state === 'dead' || f.state === 'down') return pick('down', f.stateT);
+  // Dead fighters hold the final lying frame; the down sequence ends there.
+  if (f.state === 'dead') return pick('down', 9999);
+  if (f.state === 'down') return pick('down', f.stateT);
   if (f.state === 'getup') return pick('getup', f.stateT);
   if (f.state === 'hurt') return pick('hurt', f.stateT);
-  if (f.state === 'grabbed') return pick('hurt', 2);
-  if (f.state === 'thrown') return pick('thrown', 0);
+  if (f.state === 'grabbed') return pick('grabbed', f.stateT);
+  if (f.state === 'thrown') return pick('thrown', f.stateT);
   if (f.state === 'move' && f.moveId) {
-    const action = f.moveId.startsWith('slash') ? 'slash' : f.moveId;
-    return pick(action, f.moveT);
+    return pick(f.moveId, f.moveT);
   }
   if (f.y > 0) return pick('jump', 0);
   if (moving) {
     const def = table['walk'] ?? table['idle']!;
     return { atlas, action: table['walk'] ? 'walk' : 'idle', frame: walkFrameAt(def, f.walkPhase, atlas === 'guan' ? 9 : 11), flip };
   }
-  return pick('idle', f.stateT);
+  // Idle breathing runs on the scene's render clock (sim stateT does not
+  // advance in the free state, and the ready screen must breathe too).
+  return pick('idle', clock);
 }

@@ -71,7 +71,9 @@ export const MOVES: Record<string, MoveDef> = {
   grab: { duration: 20, activeStart: 13, activeEnd: 17, damage: 0, reachMin: 0, reachMax: 72, dzTolerance: 18, maxTargetY: 0, push: 0, warn: true },
   grabHold: { duration: 30, activeStart: 99, activeEnd: 98, damage: 0, reachMin: 0, reachMax: 0, dzTolerance: 0, maxTargetY: 0, push: 0 },
   grabMiss: { duration: 28, activeStart: 99, activeEnd: 98, damage: 0, reachMin: 0, reachMax: 0, dzTolerance: 0, maxTargetY: 0, push: 0 },
-  spin: { duration: 62, activeStart: 18, activeEnd: 34, damage: 9, reachMin: 0, reachMax: 135, bothSides: true, dzTolerance: 30, maxTargetY: 65, push: 14, warn: true, armorStart: 6, armorEnd: 36 },
+  // activeStart aligned to the final spin clip: the halberd reaches its
+  // full horizontal sweep at atlas frame lu/spin/5 (ticks 20-23).
+  spin: { duration: 62, activeStart: 21, activeEnd: 34, damage: 9, reachMin: 0, reachMax: 135, bothSides: true, dzTolerance: 30, maxTargetY: 65, push: 14, warn: true, armorStart: 6, armorEnd: 36 },
 };
 
 const GUAN_MOVES = new Set(['slash1', 'slash2', 'slash3', 'slash4', 'dash', 'shoulder', 'jumpkick', 'burst']);
@@ -275,7 +277,9 @@ interface PendingHit {
 }
 
 function isBlocking(f: Fighter, attacker: Fighter): boolean {
-  if (f.state !== 'move' || f.moveId !== 'guard') return false;
+  // The guard pose takes ~3 ticks to raise in the final animation; blocking
+  // starts when the halberd is visually up, not on the decision tick.
+  if (f.state !== 'move' || f.moveId !== 'guard' || f.moveT < 3) return false;
   const dir = Math.sign(attacker.x - f.x);
   return dir === f.facing || dir === 0;
 }
@@ -374,6 +378,7 @@ function fighterTimers(s: SimState, f: Fighter): void {
       if (f.stateT >= 20) { f.state = 'free'; f.stateT = 0; }
       break;
     case 'thrown': {
+      f.stateT += 1;
       f.x = clamp(f.x + f.throwVx, ARENA.minX, ARENA.maxX);
       f.z = clamp(f.z + f.throwVz, ARENA.minZ, ARENA.maxZ);
       f.y += f.vy;
@@ -404,8 +409,10 @@ function guanControl(s: SimState, input: InputFrame): void {
   const leftTap = input.left && !prev.left;
   const rightTap = input.right && !prev.right;
 
-  // Jump physics (independent of moves).
-  if (f.y > 0 || f.vy !== 0) {
+  // Jump physics (independent of moves). Thrown/grabbed/down states own
+  // their vertical motion in fighterTimers — integrating here too applied
+  // gravity twice per tick during a throw (G3 reviewer catch).
+  if ((f.y > 0 || f.vy !== 0) && f.state !== 'thrown' && f.state !== 'grabbed' && f.state !== 'down' && f.state !== 'dead') {
     f.y += f.vy;
     f.vy -= 0.78;
     f.x = clamp(f.x + f.vxAir, ARENA.minX, ARENA.maxX);
@@ -545,7 +552,8 @@ function moveProgress(s: SimState, f: Fighter): void {
     const foe = s.guan;
     foe.x = clamp(f.x + f.facing * 46, ARENA.minX, ARENA.maxX);
     foe.z = f.z;
-    foe.y = 26;
+    // Lifted progressively by the collar, matching the grab clip's haul-up.
+    foe.y = 10 + Math.min(f.moveT, 22) * 2;
   }
   f.moveT += 1;
   if (f.moveT < def.duration) return;

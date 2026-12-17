@@ -1,0 +1,14 @@
+{
+  "provider": "Grok subscription",
+  "model": "grok-imagine-video-1.5",
+  "parameters": {
+    "prompt": "The same warlord from the reference image, identical face, pheasant-plume crown, red cape, heavy armor and fangtian halberd with crescent side blades. Locked-off static camera, side profile view facing frame left, flat solid magenta background stays completely unchanged, even lighting. Full body, both plumes and the entire halberd always fully visible with margin, he stays in the centre of frame and does not travel, no camera motion, no zoom. In triumph after victory, he plants his feet wide, throws his head back and raises the halberd high above his head with one hand, cape billowing, holding the dominant victorious pose with a cold proud stare toward frame left.",
+    "duration": 3,
+    "aspect_ratio": "1:1",
+    "resolution": "480p"
+  },
+  "referenceImage": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\masters\\lu-bu-master.png",
+  "path": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\clips\\video-2026-12-17T00-01-47-737Z-fns16z.mp4",
+  "duration": 3,
+  "createdAt": "2026-12-17T00:01:47.740Z"
+}

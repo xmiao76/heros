@@ -1,0 +1,167 @@
+{
+ "pageErrors": [],
+ "results": [
+  {
+   "move": "slash1",
+   "hit": {
+    "tick": 11,
+    "moveT": 11,
+    "frame": "guan/slash1/5",
+    "damage": 5
+   },
+   "contactWindow": [
+    12,
+    13
+   ],
+   "verdict": "OK (hit moveT 11, contact window 12,13, delta 1)",
+   "screenshot": "slash1-hit.png"
+  },
+  {
+   "move": "slash2",
+   "hit": {
+    "tick": 11,
+    "moveT": 11,
+    "frame": "guan/slash2/5",
+    "damage": 5
+   },
+   "contactWindow": [
+    12,
+    13
+   ],
+   "verdict": "OK (hit moveT 11, contact window 12,13, delta 1)",
+   "screenshot": "slash2-hit.png"
+  },
+  {
+   "move": "slash3",
+   "hit": {
+    "tick": 12,
+    "moveT": 12,
+    "frame": "guan/slash3/6",
+    "damage": 6
+   },
+   "contactWindow": [
+    12,
+    13
+   ],
+   "verdict": "OK (hit moveT 12, contact window 12,13, delta 0)",
+   "screenshot": "slash3-hit.png"
+  },
+  {
+   "move": "slash4",
+   "hit": {
+    "tick": 13,
+    "moveT": 13,
+    "frame": "guan/slash4/6",
+    "damage": 8
+   },
+   "contactWindow": [
+    14,
+    15
+   ],
+   "verdict": "OK (hit moveT 13, contact window 14,15, delta 1)",
+   "screenshot": "slash4-hit.png"
+  },
+  {
+   "move": "shoulder",
+   "hit": {
+    "tick": 6,
+    "moveT": 6,
+    "frame": "guan/shoulder/2",
+    "damage": 7
+   },
+   "contactWindow": [
+    3,
+    5
+   ],
+   "verdict": "OK (hit moveT 6, contact window 3,5, delta 1)",
+   "screenshot": "shoulder-hit.png"
+  },
+  {
+   "move": "burst",
+   "hit": {
+    "tick": 10,
+    "moveT": 10,
+    "frame": "guan/burst/5",
+    "damage": 12
+   },
+   "contactWindow": [
+    10,
+    11
+   ],
+   "verdict": "OK (hit moveT 10, contact window 10,11, delta 0)",
+   "screenshot": "burst-hit.png"
+  },
+  {
+   "move": "jumpkick",
+   "hit": {
+    "tick": 9,
+    "moveT": 7,
+    "frame": "guan/jumpkick/1",
+    "damage": 8
+   },
+   "contactWindow": [
+    8,
+    11
+   ],
+   "verdict": "OK (hit moveT 7, contact window 8,11, delta 1)",
+   "screenshot": "jumpkick-hit.png"
+  },
+  {
+   "move": "swing",
+   "hit": {
+    "tick": 32,
+    "moveT": 32,
+    "frame": "lu/swing/8",
+    "damage": 11
+   },
+   "contactWindow": [
+    32,
+    35
+   ],
+   "verdict": "OK (hit moveT 32, contact window 32,35, delta 0)",
+   "screenshot": "swing-hit.png"
+  },
+  {
+   "move": "rush",
+   "hit": {
+    "tick": 36,
+    "moveT": 16,
+    "frame": "lu/rush/5",
+    "damage": 10
+   },
+   "contactWindow": null,
+   "verdict": "hit at moveT 16 (no contactFrame declared)",
+   "screenshot": "rush-hit.png"
+  },
+  {
+   "move": "spin",
+   "hit": {
+    "tick": 21,
+    "moveT": 21,
+    "frame": "lu/spin/5",
+    "damage": 9
+   },
+   "contactWindow": [
+    20,
+    23
+   ],
+   "verdict": "OK (hit moveT 21, contact window 20,23, delta 0)",
+   "screenshot": "spin-hit.png"
+  },
+  {
+   "move": "grab(landing)",
+   "hit": {
+    "tick": 71,
+    "moveT": 0,
+    "frame": "lu/walk/2",
+    "damage": 13
+   },
+   "contactWindow": [
+    10,
+    14
+   ],
+   "verdict": "grab connected at moveT 13 (reach window 10,14), landing damage 13 at tick 71 — see G3 grab trace for single-application proof",
+   "screenshot": "grab(landing)-hit.png"
+  }
+ ]
+}

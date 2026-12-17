@@ -4,7 +4,7 @@ import {
   type Fighter, type InputFrame, type SimState,
 } from '../combat/sim';
 import { FixedStepAccumulator } from '../combat/driver';
-import { chooseFrame, type AnimData } from './animation';
+import { chooseFrame, frameAt, type AnimData } from './animation';
 import { GameAudio } from '../audio';
 import { loadRecords, saveRecords, type Records } from '../storage';
 import animDataJson from '../anim-data.json';
@@ -45,6 +45,9 @@ export class DuelScene extends Phaser.Scene {
   /** inputs physically held across a retry: ignored until each is released */
   private suppressed: InputFrame = { ...NO_INPUT };
   private lastPhase: 1 | 2 | 3 = 1;
+  /** tick of the last phase transition (non-interrupting stance flash cue) */
+  private phaseFlashTick = -999;
+  private finishedAtTick = 0;
   private whooshedFor = new Set<string>();
   private readonly seed: number;
   private readonly debug: boolean;
@@ -126,7 +129,7 @@ export class DuelScene extends Phaser.Scene {
           return {
             tick: this.sim.tick,
             events: this.sim.events.map((e) => ({ type: e.type, move: e.move, damage: e.damage })),
-            guan: { x: Math.round(this.sim.guan.x), z: Math.round(this.sim.guan.z), hp: this.sim.guan.hp, state: this.sim.guan.state, frame: this.guanSprite.frame.name },
+            guan: { x: Math.round(this.sim.guan.x), z: Math.round(this.sim.guan.z), hp: this.sim.guan.hp, state: this.sim.guan.state, move: this.sim.guan.moveId, moveT: this.sim.guan.moveT, frame: this.guanSprite.frame.name },
             lu: { x: Math.round(this.sim.lu.x), z: Math.round(this.sim.lu.z), hp: this.sim.lu.hp, state: this.sim.lu.state, move: this.sim.lu.moveId, moveT: this.sim.lu.moveT, frame: this.luSprite.frame.name },
           };
         },
@@ -238,7 +241,10 @@ export class DuelScene extends Phaser.Scene {
     ]);
     stepSim(this.sim, input);
     this.prevPositions = before;
-    for (const ev of this.sim.events) this.audio.handle(ev);
+    for (const ev of this.sim.events) {
+      this.audio.handle(ev);
+      if (ev.type === 'phase') this.phaseFlashTick = this.sim.tick;
+    }
     this.checkWhoosh();
     if (this.sim.phase !== this.lastPhase) {
       this.lastPhase = this.sim.phase;
@@ -276,6 +282,7 @@ export class DuelScene extends Phaser.Scene {
 
   private finishDuel(): void {
     this.mode = 'over';
+    this.finishedAtTick = this.sim.tick;
     this.audio.stopMusic();
     const elapsed = ((this.sim.tick - this.startedAtTick) / 60).toFixed(1);
     const { outcome, bestCombo } = this.sim;
@@ -294,30 +301,47 @@ export class DuelScene extends Phaser.Scene {
     );
   }
 
+  private animClock = 0;
+
   private placeFighter(sprite: Phaser.GameObjects.Image, shadow: Phaser.GameObjects.Ellipse, f: Fighter): void {
     const prev = this.prevPositions.get(f.id);
     const moving = prev ? Math.abs(f.x - prev.x) + Math.abs(f.z - prev.z) > 0.01 : false;
-    const chosen = chooseFrame(animData, f, moving);
+    let chosen = chooseFrame(animData, f, moving, this.animClock);
+    // The winner holds a victory pose on the result screen.
+    if (this.mode === 'over' && f.state !== 'dead') {
+      const victory = animData[f.id]['victory'];
+      if (victory) {
+        chosen = { ...chosen, action: 'victory', frame: frameAt(victory, Math.max(0, this.sim.tick - this.finishedAtTick)) };
+      }
+    }
     if (sprite.frame.name !== chosen.frame) sprite.setFrame(chosen.frame);
     sprite.setFlipX(chosen.flip);
     const sy = groundY(f.z);
-    const scale = (f.id === 'guan' ? 0.6 : 0.635) * depthScale(f.z);
+    // Atlas frames are packed at 2/3 source scale (448-tall canvas), so
+    // these factors reproduce the intended ~400 px on-screen figure height.
+    const scale = (f.id === 'guan' ? 0.9 : 0.955) * depthScale(f.z);
     sprite.setScale(scale);
     sprite.setPosition(f.x, sy - f.y);
     sprite.setDepth(100 + sy);
+    // Real down/getup clips carry the pose; only fall back to rotating an
+    // upright frame if a fighter has no down action in the atlas.
     const lying = f.state === 'down' || f.state === 'dead';
-    sprite.setAngle(lying ? (f.facing === 1 ? -82 : 82) : 0);
+    const hasDownAction = Boolean((animData[f.id] as Record<string, unknown>)['down']);
+    sprite.setAngle(lying && !hasDownAction ? (f.facing === 1 ? -82 : 82) : 0);
     shadow.setPosition(f.x, sy + 4);
     shadow.setScale(depthScale(f.z) * (1 - Math.min(f.y, 120) / 300));
     shadow.setAlpha(0.32 - Math.min(f.y, 120) / 600);
     shadow.setDepth(99 + sy);
-    // Wake-up protection reads as a faint brightening, damage flash on hurt.
+    // Wake-up protection reads as a faint brightening, damage flash on hurt,
+    // and a brief red flash marks a phase transition without interrupting play.
     if (f.state === 'hurt') sprite.setTint(0xffc9b8);
+    else if (f.id === 'lu' && this.sim.tick - this.phaseFlashTick < 26 && (this.sim.tick - this.phaseFlashTick) % 10 < 5) sprite.setTint(0xff9d8a);
     else if (f.wakeProtect > 0 && f.state !== 'down') sprite.setTint(0xfff2cf);
     else sprite.clearTint();
   }
 
   private render(): void {
+    this.animClock += 1;
     this.placeFighter(this.guanSprite, this.guanShadow, this.sim.guan);
     this.placeFighter(this.luSprite, this.luShadow, this.sim.lu);
 
