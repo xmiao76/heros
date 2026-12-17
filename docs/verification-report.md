@@ -318,8 +318,11 @@ bytes; regenerate with `node scripts/build-manifest.mjs`).
 
 Known issues carried honestly (no change since their gate evidence):
 audible sound quality has not been human-judged (levels and mute are
-measured); the 90–150 s practiced-human pacing target is supported only
-by labelled scripted-bot runs (66–83 s at 300 HP-era tuning, 110–116 s
-bot victories in the recorded browser duels); minor spear-tip grazes on a
+measured); the 90–150 s practiced-human pacing target remains unverified
+by any human play — on this 340 HP candidate the tick-accurate scripted
+bot wins in 66–83 s (`tests/balance.test.ts`, reproduced by the G5
+reviewer at 65.8–83.0 s) and the recorded browser-duel victories took
+110–116 s of sim time, both faster than any human is expected to be;
+minor spear-tip grazes on a
 few source frames and brief stance sliding may be visible; a fighter
 knocked down at the extreme arena edge can extend partly off-screen.

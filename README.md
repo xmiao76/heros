@@ -30,9 +30,11 @@ Or develop with hot reload: `npm run dev` (http://127.0.0.1:5173).
 
 Lü Bu changes at 60% and 30% HP: Broad Swing / Guard / Rolling Rush, then
 Grab and Throw, then Spinning Breakaway with shorter idle gaps. Every move
-has a distinct warning pose and sound. A practised win takes roughly
-90–150 seconds. Fastest victory, longest combo and the mute preference are
-saved locally (the game still works if storage is unavailable).
+has a distinct warning pose and sound. The design target is a 90–150
+second victory for a practised player; a frame-perfect scripted bot wins
+in 66–83 s (human timing has not been measured yet). Fastest victory,
+longest combo and the mute preference are saved locally (the game still
+works if storage is unavailable).
 
 ## Verify
 
