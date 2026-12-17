@@ -1,0 +1,73 @@
+{
+ "outcome": "guanWin",
+ "seconds": 125.261,
+ "outcomeTick": 6978,
+ "mutedAt": {
+  "atSec": 35.028,
+  "tick": 1986
+ },
+ "unmutedAt": {
+  "atSec": 41.423,
+  "tick": 2369
+ },
+ "audioSetup": {
+  "ok": true,
+  "ctxState": "running",
+  "sampleRate": 44100
+ },
+ "audioStateEnd": {
+  "ctxState": "running",
+  "muted": false,
+  "musicTimerActive": true
+ },
+ "phasesSeen": [
+  1,
+  2,
+  3
+ ],
+ "movesSeen": {
+  "guan": [
+   "slash1",
+   "dash",
+   "burst",
+   "slash2",
+   "slash3",
+   "slash4"
+  ],
+  "lu": [
+   "guard",
+   "rushWarn",
+   "rush",
+   "rushRecover",
+   "swing",
+   "grab",
+   "grabHold",
+   "grabMiss",
+   "spin"
+  ]
+ },
+ "grabSeen": false,
+ "throwLandSeen": true,
+ "spinSeen": true,
+ "finalHp": {
+  "guan": 52,
+  "lu": 0
+ },
+ "retryCheck": {
+  "mode": "fighting",
+  "tick": 36,
+  "phase": 1,
+  "phaseFlashTick": -999,
+  "luTintTopLeft": 16777215,
+  "luFrame": "lu/walk/7",
+  "guanHp": 120,
+  "luHp": 340
+ },
+ "traceSamples": 1229,
+ "shots": [
+  "phase2",
+  "phase3"
+ ],
+ "pageErrors": [],
+ "consoleErrors": []
+}

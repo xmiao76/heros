@@ -1,0 +1,8 @@
+{
+  "prompt": "The same warrior from the reference image, identical face, long black beard, green robes and guandao polearm. Locked-off static camera, side profile view facing frame right, flat solid magenta background stays completely unchanged, even lighting. There is exactly ONE guandao and he holds its shaft with both hands for the entire clip, carrying it diagonally across his back with the broad crescent blade visible above his shoulder; the polearm never leaves his hands, never stands on its own and never duplicates. In place, he performs ONE jump kick: crouch, leap into the air, at the peak he extends his right leg in a straight kick toward frame right while leaning back with the guandao across his back, then lands in a crouch and rises to a guard stance still holding the guandao. Full body and entire polearm always fully inside the frame with margin, centred, no travel across the frame, no camera motion, no zoom.",
+  "imagePath": "C:/Users/qiyu0/.dsh/state/superagent/work/redo-game-from-scratch-7fb6c9c02fa3/production/masters/guan-yu-master.png",
+  "outputDir": "C:/Users/qiyu0/.dsh/state/superagent/work/redo-game-from-scratch-7fb6c9c02fa3/production/clips",
+  "duration": 3,
+  "aspect_ratio": "1:1",
+  "resolution": "480p"
+}

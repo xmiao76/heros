@@ -1,0 +1,299 @@
+{
+ "base": "http://127.0.0.1:4173",
+ "staging": "AI decision cooldowns frozen via debug hook; rush forced via debug hook; Guan Yu = real keyboard",
+ "steps": [
+  {
+   "shot": "01-ready.png",
+   "tick": 0,
+   "guan": {
+    "x": 390,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 890,
+    "z": 75,
+    "hp": 300,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "02-guan-walk-approach.png",
+   "tick": 44,
+   "guan": {
+    "x": 505,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 795,
+    "z": 75,
+    "hp": 300,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "strip-slash-contact.png",
+   "tick": 163,
+   "guan": {
+    "x": 608,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 724,
+    "z": 75,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "03-after-strike.png",
+   "tick": 231,
+   "guan": {
+    "x": 608,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 724,
+    "z": 75,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "04-lu-rush-warning.png",
+   "tick": 326,
+   "guan": {
+    "x": 608,
+    "z": 150,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 435,
+    "z": 94,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "05-rush-sidestep.png",
+   "tick": 385,
+   "guan": {
+    "x": 608,
+    "z": 150,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 491,
+    "z": 141,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "06-rush-passed.png",
+   "tick": 445,
+   "guan": {
+    "x": 608,
+    "z": 150,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 491,
+    "z": 141,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "(repositioned via debug hook for left-facing exchange)",
+   "tick": 451,
+   "guan": {
+    "x": 1000,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "lu": {
+    "x": 706,
+    "z": 75,
+    "hp": 295,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "07-slash-facing-left.png",
+   "tick": 579,
+   "guan": {
+    "x": 884,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "lu": {
+    "x": 776,
+    "z": 75,
+    "hp": 290,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "08-exchange-end.png",
+   "tick": 678,
+   "guan": {
+    "x": 884,
+    "z": 75,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "lu": {
+    "x": 776,
+    "z": 75,
+    "hp": 290,
+    "state": "free",
+    "move": null,
+    "facing": 1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "09-mirror-rush-warning.png",
+   "tick": 775,
+   "guan": {
+    "x": 884,
+    "z": 150,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "lu": {
+    "x": 1058,
+    "z": 99,
+    "hp": 290,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "10-mirror-rush-sidestep.png",
+   "tick": 840,
+   "guan": {
+    "x": 884,
+    "z": 150,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "lu": {
+    "x": 1000,
+    "z": 141,
+    "hp": 290,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  },
+  {
+   "shot": "11-mirror-rush-recovered.png",
+   "tick": 928,
+   "guan": {
+    "x": 884,
+    "z": 150,
+    "hp": 120,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "lu": {
+    "x": 1000,
+    "z": 141,
+    "hp": 290,
+    "state": "free",
+    "move": null,
+    "facing": -1
+   },
+   "outcome": "fighting"
+  }
+ ],
+ "console": [],
+ "pageErrors": [],
+ "slashLanded": true,
+ "rushEvaded": true,
+ "leftSlashFacing": -1,
+ "leftSlashLanded": true,
+ "mirrorSetup": {
+  "guanX": 884,
+  "luX": 776,
+  "lockedVx": 1,
+  "lockedFacing": 1
+ },
+ "mirrorRushEvaded": true,
+ "mirrorRushTravelledRight": true,
+ "traceSamples": 171,
+ "traceFile": "g1-trace.json (50 ms samples: sim state + displayed atlas frame per fighter)",
+ "video": [
+  "exchange.webm",
+  "page@c85e94ef7eb483065763b75342fbf19c.webm"
+ ]
+}

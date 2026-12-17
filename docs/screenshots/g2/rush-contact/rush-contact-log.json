@@ -1,0 +1,132 @@
+{
+ "staging": "debug manual stepper; AI frozen; Guan 500/75, Lü Bu 840/75, forced rushWarn; Guan idle (no input)",
+ "seed": 5,
+ "hitTick": 36,
+ "hitRow": {
+  "tick": 36,
+  "events": [
+   {
+    "type": "hit",
+    "move": "rush",
+    "damage": 10
+   }
+  ],
+  "guan": {
+   "x": 484,
+   "z": 75,
+   "hp": 110,
+   "state": "down",
+   "frame": "guan/idle/0"
+  },
+  "lu": {
+   "x": 672,
+   "z": 75,
+   "hp": 300,
+   "state": "move",
+   "move": "rush",
+   "moveT": 16,
+   "frame": "lu/rush/5"
+  }
+ },
+ "gapAtHit": 188,
+ "shots": [
+  {
+   "file": "tick-0031.png",
+   "tick": 31,
+   "gap": 225,
+   "guanHp": 120,
+   "luMove": "rush",
+   "luMoveT": 11,
+   "luFrame": "lu/rush/3",
+   "events": []
+  },
+  {
+   "file": "tick-0032.png",
+   "tick": 32,
+   "gap": 214,
+   "guanHp": 120,
+   "luMove": "rush",
+   "luMoveT": 12,
+   "luFrame": "lu/rush/4",
+   "events": []
+  },
+  {
+   "file": "tick-0033.png",
+   "tick": 33,
+   "gap": 204,
+   "guanHp": 120,
+   "luMove": "rush",
+   "luMoveT": 13,
+   "luFrame": "lu/rush/4",
+   "events": []
+  },
+  {
+   "file": "tick-0034.png",
+   "tick": 34,
+   "gap": 193,
+   "guanHp": 120,
+   "luMove": "rush",
+   "luMoveT": 14,
+   "luFrame": "lu/rush/4",
+   "events": []
+  },
+  {
+   "file": "tick-0035.png",
+   "tick": 35,
+   "gap": 183,
+   "guanHp": 120,
+   "luMove": "rush",
+   "luMoveT": 15,
+   "luFrame": "lu/rush/5",
+   "events": []
+  },
+  {
+   "file": "tick-0036.png",
+   "tick": 36,
+   "gap": 188,
+   "guanHp": 110,
+   "luMove": "rush",
+   "luMoveT": 16,
+   "luFrame": "lu/rush/5",
+   "events": [
+    {
+     "type": "hit",
+     "move": "rush",
+     "damage": 10
+    }
+   ]
+  },
+  {
+   "file": "tick-0037.png",
+   "tick": 37,
+   "gap": 178,
+   "guanHp": 110,
+   "luMove": "rush",
+   "luMoveT": 17,
+   "luFrame": "lu/rush/5",
+   "events": []
+  },
+  {
+   "file": "tick-0038.png",
+   "tick": 38,
+   "gap": 167,
+   "guanHp": 110,
+   "luMove": "rush",
+   "luMoveT": 18,
+   "luFrame": "lu/rush/6",
+   "events": []
+  },
+  {
+   "file": "tick-0039.png",
+   "tick": 39,
+   "gap": 157,
+   "guanHp": 110,
+   "luMove": "rush",
+   "luMoveT": 19,
+   "luFrame": "lu/rush/6",
+   "events": []
+  }
+ ],
+ "traceFile": "rush-contact-trace.json",
+ "pageErrors": []
+}

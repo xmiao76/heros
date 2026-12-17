@@ -1,0 +1,14 @@
+{
+  "provider": "Grok subscription",
+  "model": "grok-imagine-video-1.5",
+  "parameters": {
+    "prompt": "The same warrior from the reference image, identical face, long black beard, green robes and guandao polearm with its broad crescent blade. Locked-off static camera, STRICT side profile view for the whole clip, he always faces frame right, his body never turns toward the camera. Flat solid magenta background stays completely unchanged, even lighting. The figure is small in frame, occupying only about 60 percent of the frame height, centered, so the full polearm arc fits with wide margin on every side. In place, feet planted in a wide stance, he performs ONE diagonal overhead chop: he lifts the guandao up and back over his shoulder with the broad flat side of the crescent blade visible to camera, then chops it down diagonally toward frame right in a powerful arc, blade ending low at frame right, then recovers to a guard stance with the polearm held diagonally. The broad crescent blade keeps its shape and flat side to camera throughout, never becomes thin. Full body and entire polearm always fully inside the frame, no traveling, no camera motion, no zoom.",
+    "duration": 3,
+    "aspect_ratio": "1:1",
+    "resolution": "480p"
+  },
+  "referenceImage": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\masters\\guan-yu-master.png",
+  "path": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\clips\\video-2026-12-16T23-13-30-435Z-75chwi.mp4",
+  "duration": 3,
+  "createdAt": "2026-12-16T23:13:30.437Z"
+}

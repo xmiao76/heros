@@ -1,0 +1,43 @@
+{
+ "outcome": "fighting",
+ "seconds": 59.263,
+ "audioState": {
+  "hasCtx": true,
+  "ctxState": "running",
+  "muted": false,
+  "musicTimerActive": true
+ },
+ "phasesSeen": [
+  1
+ ],
+ "movesSeen": {
+  "guan": [
+   "slash1",
+   "slash2",
+   "slash3",
+   "slash4"
+  ],
+  "lu": [
+   "guard",
+   "swing",
+   "rushWarn",
+   "rush",
+   "rushRecover"
+  ]
+ },
+ "minLuHp": 218,
+ "traceSamples": 430,
+ "screenshots": {
+  "phaseShot": {
+   "2": false,
+   "3": false
+  },
+  "moveShots": {
+   "guard": true,
+   "swing": true,
+   "rush": true
+  }
+ },
+ "pageErrors": [],
+ "consoleErrors": []
+}

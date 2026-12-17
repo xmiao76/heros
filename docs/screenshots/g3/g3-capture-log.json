@@ -1,0 +1,94 @@
+{
+ "base": "http://127.0.0.1:4173",
+ "steps": [
+  {
+   "shot": "01-phase1-206hp.png",
+   "tick": 29,
+   "phase": 1,
+   "luHp": 206,
+   "guanHp": 120,
+   "guanState": "free",
+   "luMove": null,
+   "outcome": "fighting"
+  },
+  {
+   "shot": "02-phase2-crossed-60pct.png",
+   "tick": 71,
+   "phase": 2,
+   "luHp": 201,
+   "guanHp": 120,
+   "guanState": "free",
+   "luMove": null,
+   "outcome": "fighting"
+  },
+  {
+   "shot": "03-phase3-crossed-30pct.png",
+   "tick": 164,
+   "phase": 3,
+   "luHp": 99,
+   "guanHp": 120,
+   "guanState": "free",
+   "luMove": null,
+   "outcome": "fighting"
+  },
+  {
+   "shot": "04-grab-windup.png",
+   "tick": 8,
+   "guanState": "free",
+   "guanHp": 120,
+   "luMove": "grab"
+  },
+  {
+   "shot": "05-grab-hold.png",
+   "tick": 13,
+   "guanState": "grabbed",
+   "guanHp": 120,
+   "luMove": "grabHold"
+  },
+  {
+   "shot": "06-thrown.png",
+   "tick": 43,
+   "guanState": "thrown",
+   "guanHp": 120,
+   "luMove": null
+  },
+  {
+   "shot": "07-throw-landed.png",
+   "tick": 57,
+   "guanState": "down",
+   "guanHp": 107,
+   "luMove": null
+  },
+  {
+   "shot": "08-spin-windup.png",
+   "tick": 67,
+   "luMove": "spin",
+   "luMoveT": 10
+  },
+  {
+   "shot": "09-spin-active.png",
+   "tick": 81,
+   "luMove": "spin",
+   "luMoveT": 24
+  },
+  {
+   "shot": "10-organic-rush.png",
+   "tick": 305,
+   "phase": 1,
+   "luHp": 340,
+   "guanHp": 110,
+   "guanState": "down",
+   "luMove": "rush",
+   "outcome": "fighting"
+  }
+ ],
+ "pageErrors": [],
+ "grabShots": {
+  "windup": true,
+  "hold": true,
+  "thrown": true,
+  "landed": true
+ },
+ "grabTraceFile": "grab-trace.json",
+ "organicRushObserved": true
+}

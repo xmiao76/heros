@@ -1,0 +1,54 @@
+{
+ "base": "https://d9b5d44c.heros-muse.pages.dev",
+ "steps": [
+  {
+   "name": "ready",
+   "mode": "ready",
+   "tick": 0,
+   "outcome": "fighting",
+   "guanHp": 120,
+   "luHp": 340,
+   "guanX": 505,
+   "luX": 775,
+   "center": "Duel on Huarong Road"
+  },
+  {
+   "name": "exchange-landed",
+   "mode": "fighting",
+   "tick": 47,
+   "outcome": "fighting",
+   "guanHp": 120,
+   "luHp": 335,
+   "guanX": 584,
+   "luX": 699,
+   "center": ""
+  },
+  {
+   "name": "victory",
+   "mode": "over",
+   "tick": 110,
+   "outcome": "guanWin",
+   "guanHp": 120,
+   "luHp": 0,
+   "guanX": 586,
+   "luX": 675,
+   "center": "Victory"
+  },
+  {
+   "name": "retry",
+   "mode": "fighting",
+   "tick": 7,
+   "outcome": "fighting",
+   "guanHp": 120,
+   "luHp": 340,
+   "guanX": 505,
+   "luX": 760,
+   "center": ""
+  }
+ ],
+ "exchangeLanded": true,
+ "retryReset": true,
+ "errors": [],
+ "externalRequests": [],
+ "requestCount": 10
+}

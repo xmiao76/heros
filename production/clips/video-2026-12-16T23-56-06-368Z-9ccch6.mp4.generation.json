@@ -1,0 +1,14 @@
+{
+  "provider": "Grok subscription",
+  "model": "grok-imagine-video-1.5",
+  "parameters": {
+    "prompt": "The same warlord from the reference image, identical face, pheasant-plume crown, red cape, heavy armor and fangtian halberd with crescent side blades. Locked-off static camera, side profile view facing frame left, flat solid magenta background stays completely unchanged, even lighting. Full body, both plumes and the entire halberd always fully visible with margin, he stays in the centre of frame and does not travel, no camera motion, no zoom. In place, he performs ONE desperate spinning breakaway: he crouches and coils with the halberd pulled in tight, then explodes into a full 360-degree spin with the halberd extended horizontally at full reach, cape flaring out, and finishes in a low exhausted crouch, head down, catching his breath.",
+    "duration": 3,
+    "aspect_ratio": "1:1",
+    "resolution": "480p"
+  },
+  "referenceImage": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\masters\\lu-bu-master.png",
+  "path": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-7fb6c9c02fa3\\production\\clips\\video-2026-12-16T23-56-06-368Z-9ccch6.mp4",
+  "duration": 3,
+  "createdAt": "2026-12-16T23:56:06.371Z"
+}
