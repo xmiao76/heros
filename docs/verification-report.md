@@ -377,3 +377,34 @@ not touched** (owner instruction required, §7).
   120/340 HP; playable exchange lands (340→335); staged victory; retry
   resets to full HP at tick 7; zero console/page errors; 10 network
   requests, all same-origin (no external or AI-service calls).
+
+### Live release — owner-instructed; pre-release comparison PASS; awaiting owner merge + publish
+
+On 2026-12-17 the owner (xmiao76) explicitly instructed on issue #5:
+merge to main, deploy to the Live page, and credit the execution model
+(Muse-wonder-1.0-Contributor) and evaluator model (GPT 6.3 Astra) in the
+README. The README credits are in commit `22f7d1e` on the PR branch.
+
+Per §8, the reviewer first compared the retained build against the G5
+manifest and the accepted G6 preview — verdict: `Live pre-release
+comparison 7efbc6c | gpt-6.3-astra | PASS`. All seven retained files and
+all seven HTTP responses from the immutable preview
+(https://d9b5d44c.heros-muse.pages.dev) match `docs/build-manifest.json`
+exactly, and `git diff 7efbc6c..22f7d1e` touches no build inputs.
+Instruction from the reviewer: publish only the unchanged retained
+output; no rebuild needed.
+
+Merging the PR and publishing to Live are manual owner steps (the agent
+does not merge PRs or publish Live). Exact steps for the owner:
+
+1. Merge PR #6 (`gh pr merge 6 --merge` as xmiao76, or the GitHub UI).
+2. Publish the verified artifact (this checkout's `dist/`, or a rebuild
+   from merged `main` whose file hashes are re-checked against
+   `docs/build-manifest.json`):
+   `npx wrangler@4.173.1 pages deploy dist --project-name=heros-muse --branch=main`
+3. Verify https://heros-muse.pages.dev loads this build (its index
+   references `assets/index-DYTxrAW3.js`).
+
+Status at this recording: merge and Live publication are **pending the
+owner**; production still serves the 2026-12-13 deployment
+`1d73605f`, unchanged.
