@@ -336,7 +336,14 @@ minor spear-tip grazes on a
 few source frames and brief stance sliding may be visible; a fighter
 knocked down at the extreme arena edge can extend partly off-screen.
 
-### G6 · Preview delivery — submitted for review
+### G6 · Preview delivery — PASS (2026-12-16)
+
+Final verdict: `G6 · Preview delivery 7efbc6c / 479b879 | gpt-6.3-astra |
+PASS`. The reviewer independently reran the Pages API inspection, matched
+all seven remote file bodies against the G5 SHA-256 manifest, and
+re-fetched the unchanged Live index hash. Limitations recorded: recorded
+gameplay inspected rather than recaptured; smoke-test victory was staged;
+no Live authorization exists or is implied.
 
 Deployed the exact G5 output to a verified preview target; **Live was
 not touched** (owner instruction required, §7).
