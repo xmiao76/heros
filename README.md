@@ -5,6 +5,15 @@ a three-phase boss, in one continuous duel in a Huarong Road woodland
 clearing. Built with TypeScript, Vite and Phaser. Ships as a fully static
 site with local assets only — no backend, no accounts, no runtime AI calls.
 
+**▶ Live: https://heros-muse.pages.dev**
+
+This is an experimental project developed by DeepSeek superAgent: the whole
+game — design, code, generated art and motion, synthesized audio, tests and
+delivery — was produced by an autonomous agent workflow working to the
+gated specification in `requirements.md`, with an independent evaluator
+model reviewing every milestone before it could advance. See the production
+credits below and `docs/verification-report.md` for the full record.
+
 ![The duel](docs/screenshots/final/exchange-chrome-1280x720.png)
 
 ## Play
@@ -74,7 +83,7 @@ figures and their famous weapons are depicted in original designs.
 ## Production credits
 
 - **Execution model** (implementation, asset production, testing and
-  delivery): **Muse-wonder-1.0-Contributor**.
+  delivery): **Muse-Wonder-Full-1.0-Contributor**.
 - **Evaluator model** (independent quality reviewer at every gate, G0–G6,
   plus this release check): **GPT 6.3 Astra**.
 - Motion source media were generated with the image/video models listed
